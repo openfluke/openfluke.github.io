@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "120-typescript-install",
+    "num": "120",
+    "title": "TypeScript / WASM — npm install and Dense forward",
+    "part": "XIX · TypeScript WASM (@openfluke/welvet on npm)",
+    "pkg": "@openfluke/welvet (npm)",
+    "status": "ok",
+    "status_label": "node · bun · browser",
+    "why": "Run the same Welvet engine from Node, Bun, or the browser via a Go→WASM build — no Go toolchain for day-to-day scripts.",
+    "what": "Install <code>@openfluke/welvet@1.1.1</code>, <code>await init()</code>, assert the WASM engine version, place Dense, and forward once.",
+    "body_extra": "<h2>Package vs engine</h2><p>npm package / WASM contract is <strong>1.1.1</strong> (replaces Loom-era <code>@openfluke/welvet@0.80.0</code>). Tarball ships prebuilt <code>dist/main.wasm</code> (~14&nbsp;MB) + <code>wasm_exec.js</code>. No CGO / vendor GPU from JS — WASM is the pure-Go CPU path (WebGPU may appear later in-browser).</p><pre><code>npm install @openfluke/welvet@1.1.1\n# or: bun add @openfluke/welvet@1.1.1</code></pre><p>Source / tests: sibling <a href=\"https://github.com/openfluke/w2a/tree/main/typescript\">w2a/typescript</a>. Train + entity: <a href=\"121-typescript-train-entity.html\">§121</a>. Browser: <a href=\"122-typescript-browser.html\">§122</a>. Go twins start at <a href=\"11-dense.html\">§11</a>.</p>",
+    "run": "cd welvet/examples/120-typescript-install && npm install @openfluke/welvet@1.1.1 && npx tsx main.ts"
+  },
+  {
+    "slug": "121-typescript-train-entity",
+    "num": "121",
+    "title": "TypeScript / WASM — trainSGD and .entity round-trip",
+    "part": "XIX · TypeScript WASM (@openfluke/welvet on npm)",
+    "pkg": "@openfluke/welvet (npm)",
+    "status": "ok",
+    "status_label": "node · bun",
+    "why": "Training and checkpoints should match the Go ENTITY path so browser/Node scripts can hand off to Go apps (and back).",
+    "what": "Train one Dense step with <code>trainSGD</code>, serialize to .entity bytes, deserialize, and free both grids.",
+    "body_extra": "<h2>Checkpoint bytes</h2><p><code>serializeEntity()</code> returns the same Welvet .entity blob the Go engine writes. After deserialize, always <code>free()</code> both handles. Cameral / named TrainModes: <code>listNamedTrainModes()</code>, <code>createBicameral</code>, <code>trainStackMSE</code> — see npm README and Go <a href=\"67-train-modes.html\">§67</a>.</p><p>Requirements: <a href=\"120-typescript-install.html\">chapter 120</a>.</p>",
+    "run": "cd welvet/examples/121-typescript-train-entity && npx tsx main.ts"
+  },
+  {
+    "slug": "122-typescript-browser",
+    "num": "122",
+    "title": "TypeScript / WASM — browser initBrowser",
+    "part": "XIX · TypeScript WASM (@openfluke/welvet on npm)",
+    "pkg": "@openfluke/welvet (npm)",
+    "status": "ok",
+    "status_label": "browser",
+    "why": "Browsers cannot resolve Node package paths for the WASM blob — you must point <code>initBrowser</code> at a static URL for <code>main.wasm</code>.",
+    "what": "Show the browser entry: copy <code>dist/main.wasm</code> into static assets, call <code>initBrowser('/assets/main.wasm')</code>, place Dense, forward.",
+    "body_extra": "<h2>Static assets</h2><p>Copy <code>node_modules/@openfluke/welvet/dist/main.wasm</code> (and optionally <code>wasm_exec.js</code>) into your site’s public folder. From the monorepo after <code>npm run build:all</code>, <code>npm run serve</code> hosts matrix / cabi verify pages under w2a/typescript.</p><p>HTML demo: <a href=\"https://github.com/openfluke/w2a/blob/main/typescript/examples/browser.html\">w2a/typescript/examples/browser.html</a>. Install chapter: <a href=\"120-typescript-install.html\">§120</a>.</p>",
+    "run": "cd welvet/examples/122-typescript-browser && npx tsx main.ts"
+  }
+]

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Install — Welvet v1.8.2 · OS and accelerators</title>
+<meta name="description" content="Install Welvet v1.8.2 on every OS and opt into CUDA, Metal, OpenCL, ROCm, Vulkan, QNN, or MLX. Why env scripts exist; full example/install matrix."/>
+<meta name="keywords" content="Welvet, Go AI engine, Golang AI engine, Go machine learning, Golang neural network, Go deep learning, AI engine in Go, OpenFluke, WebGPU Go, Welvet feature book"/>
+<link rel="canonical" href="https://openfluke.github.io/welvet/install.html"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Install — Welvet v1.8.2 · OS and accelerators"/>
+<meta property="og:description" content="Install Welvet v1.8.2 on every OS and opt into CUDA, Metal, OpenCL, ROCm, Vulkan, QNN, or MLX. Why env scripts exist; full example/install matrix."/>
+<meta property="og:url" content="https://openfluke.github.io/welvet/install.html"/>
+<meta property="og:site_name" content="Welvet · OpenFluke"/>
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="Install — Welvet v1.8.2 · OS and accelerators"/>
+<meta name="twitter:description" content="Install Welvet v1.8.2 on every OS and opt into CUDA, Metal, OpenCL, ROCm, Vulkan, QNN, or MLX. Why env scripts exist; full example/install matrix."/>
+<link rel="stylesheet" href="assets/book.css"/>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar"><a class="brand" href="index.html">Welvet</a><div class="brand-sub">Feature book · v1.8.2</div><div class="nav-group"><h2>Front</h2><a href="index.html">Title</a><a href="install.html">Install</a><a href="toc.html">Contents</a></div></aside>
+<div class="main">
+<div class="topbar">
+<button class="menu-btn" id="menu-btn" type="button">Menu</button>
+<div class="meta">Front</div>
+<nav class="pager"><a href="index.html">← Title</a><a href="chapters/00-install.html">Ch 0 →</a></nav>
+</div>
+<article class="content" id="main">
+<p class="chapter-kicker">Before the chapters · also §0</p>
+<h1>Install — OS, accelerators, and why</h1>
+<p class="lede">Same content as Orientation <a href="chapters/00-install.html">chapter 0</a> — kept here so Install is one click from the title page before the TOC.</p>
+<div class="callout"><strong>v1.8.2</strong>
+<code>go get github.com/openfluke/welvet@v1.8.2</code>
+· <code>pip install welvet==1.1.2</code>
+· <code>npm install @openfluke/welvet@1.1.1</code>
+· engine walkthrough <a href="https://github.com/openfluke/welvet/blob/main/installation.md">installation.md</a>
+· Go env scripts <a href="https://github.com/openfluke/example/tree/main/install">example/install</a>
+· after Go env is live, <code>cd example/install/probe &amp;&amp; go run .</code> prints <code>accel.Probe()</code>.</div>
+
+<h2>Language bindings — pick your front door</h2>
+<p>Welvet is a <strong>Go</strong> engine. Two published bindings talk to the same model (grids, layers, train, <code>.entity</code>) without rewriting math:</p>
+<table>
+<thead><tr><th>Front door</th><th>Install</th><th>What you get</th><th>Book</th></tr></thead>
+<tbody>
+<tr><td><strong>Go</strong> (reference)</td><td><code>go get github.com/openfluke/welvet@v1.8.2</code> + <a href="https://github.com/openfluke/example/tree/main/install">example/install</a> env</td><td>Full engine + every accelerator (CUDA, Metal, OpenCL, …) via cgo</td><td>this chapter · §§3+</td></tr>
+<tr><td><strong>Python</strong> (PyPI)</td><td><code>pip install welvet==1.1.2</code></td><td>ctypes C-ABI wheels (<code>welvet.so</code> / <code>welvet.dylib</code>); Linux x86_64 + macOS arm64; optional CUDA/Metal/ROCm/Vulkan inside the wheel</td><td><a href="chapters/114-python-install.html">§114–117</a></td></tr>
+<tr><td><strong>TypeScript</strong> (npm)</td><td><code>npm install @openfluke/welvet@1.1.1</code> · or <code>bun add …</code></td><td>Go→WASM isomorphic package for Node, Bun, and browsers (~14&nbsp;MB <code>main.wasm</code>). Pure-Go CPU path — not cgo GPU</td><td><a href="chapters/120-typescript-install.html">§120–122</a></td></tr>
+</tbody></table>
+
+<h3>Python — setup + first forward</h3>
+<pre><code>pip install welvet==1.1.2
+python3 - &lt;&lt;'PY'
+import welvet as w
+w.assert_engine_version()
+g = w.create_grid(backend="cpu_tiled")
+w.place_dense(g, {"in": 8, "out": 4, "act": "relu", "dtype": w.DType.FLOAT32})
+print(w.forward(g, [0.1]*8))
+w.free_grid(g)
+PY</code></pre>
+<p>Package / CABI contract <strong>1.1.2</strong> · Go engine behind the wheel <strong>v1.7.3</strong>. Docs: <a href="https://github.com/openfluke/w2a/blob/main/python/README.md">w2a/python</a>. Full tour <a href="chapters/114-python-install.html">§114</a>.</p>
+
+<h3>TypeScript / npm — setup + first forward</h3>
+<pre><code>npm install @openfluke/welvet@1.1.1
+# or: bun add @openfluke/welvet@1.1.1
+
+npx tsx -e "
+import { init, createGrid, assertEngineVersion, DType } from '@openfluke/welvet';
+await init();
+assertEngineVersion();
+const g = createGrid({ depth: 1, rows: 1, cols: 1, layers_per_cell: 1 });
+g.placeDense(JSON.stringify({ in: 8, out: 4, act: 'relu', dtype: DType.FLOAT32 }));
+console.log(g.forward(new Float32Array(8).fill(0.1)));
+g.free();
+"</code></pre>
+<p>Browser: copy <code>node_modules/@openfluke/welvet/dist/main.wasm</code> to static assets, then <code>await initBrowser('/assets/main.wasm')</code>. Source: <a href="https://github.com/openfluke/w2a/tree/main/typescript">w2a/typescript</a> · npm <a href="https://www.npmjs.com/package/@openfluke/welvet">@openfluke/welvet</a>. Full tour <a href="chapters/120-typescript-install.html">§120</a>.</p>
+
+<p><strong>Not the same install path as Go accelerators.</strong> PyPI wheels and npm WASM do not use <code>example/install</code> activate scripts. Those scripts are for <strong>Go + cgo</strong> (nativecpu / CUDA / OpenCL / …) below.</p>
+
+<h2>Why Go installs are shaped this way</h2>
+<p>Welvet’s default path is <strong>pure Go</strong> (<code>BackendCPUTiled</code>). Every accelerator is
+<strong>opt-in</strong>: a separate sibling engine repo, a thin Go binding, a shipped
+<code>native/&lt;backend&gt;/…</code> library, and a <strong>vendor</strong> driver/SDK you already chose.
+That split is deliberate:</p>
+<ul>
+<li><strong>No silent fallbacks.</strong> Missing CUDA/OpenCL/Metal must hard-error — never pretend a CPU run was GPU.</li>
+<li><strong>No cross-vendor contamination.</strong> CUDA, ROCm, Vulkan, OpenCL, Metal, MLX, and QNN stay in separate repos so one vendor’s headers never leak into another.</li>
+<li><strong>Book chapters stay honest.</strong> A CUDA chapter assumes you activated a CUDA env; it does not ship fifty pages of NVIDIA install into every README.</li>
+<li><strong>Loaders differ by OS.</strong> Linux uses <code>LD_LIBRARY_PATH</code> / rpath; Windows has no rpath so DLLs must sit on <code>PATH</code>; macOS leans on rpath but Metal/MLX still want explicit <code>WELVET_*_LIBRARY</code> when probing.</li>
+<li><strong>Build tags conflict.</strong> <code>-tags welvet_cuda</code> / <code>welvet_opencl</code> / <code>welvet_metal</code> drop the linked CPU sibling for that binary. One backend per shell session.</li>
+</ul>
+<p>So <a href="https://github.com/openfluke/example/tree/main/install">example/install</a> ships
+<strong>one env script per OS × backend</strong> (<code>activate.sh</code> / <code>activate.ps1</code> picks
+<code>$(go env GOOS)-$(go env GOARCH)/env-&lt;backend&gt;</code>). Sourcing takes seconds once the vendor stack exists;
+the hours are almost always <strong>their</strong> toolkit — not Welvet’s API.</p>
+
+<figure class="diagram"><pre class="ascii">Tier A  Go only          CGO_ENABLED=0 · BackendCPUTiled / SIMD / WebGPU*
+Tier B  + nativecpu      cgo + libwelvet  (welvet.cpp)
+Tier C  + one accelerator  cgo + native/&lt;backend&gt; + vendor driver/SDK
+                           (cuda | rocm | vulkan | opencl | metal | mlx | qnn)</pre><figcaption>Effort tiers — pick A, then B, then at most one C.</figcaption></figure>
+
+<h2>Effort tiers</h2>
+<table>
+<thead><tr><th>Tier</th><th>You install</th><th>Typical first time</th></tr></thead>
+<tbody>
+<tr><td><strong>A — Welvet only</strong></td><td>Go 1.22.5+ + module / sibling checkout · <code>env-pure-go</code></td><td>5–15 min</td></tr>
+<tr><td><strong>B — Native CPU</strong></td><td>A + C compiler + bundled <code>libwelvet</code> on the loader path</td><td>Linux/macOS 15–45 min · Windows 45–120 min (llvm-mingw + DLL PATH)</td></tr>
+<tr><td><strong>C — One GPU/NPU</strong></td><td>B + <strong>one</strong> vendor stack</td><td>+30 min – 8 h (CUDA/QAIRT slowest)</td></tr>
+</tbody></table>
+<p>Scripts set Welvet <code>CGO</code>, tags, and paths only. They do <strong>not</strong> install NVIDIA CUDA, AMD ROCm, Vulkan/OpenCL ICDs, Qualcomm QAIRT, or Homebrew <code>mlx</code>.</p>
+
+<h2>Env script matrix (example/install)</h2>
+<table>
+<thead><tr><th>Platform</th><th>pure-go</th><th>nativecpu</th><th>cuda</th><th>rocm</th><th>vulkan</th><th>opencl</th><th>metal</th><th>mlx</th><th>qnn</th><th>webgpu</th></tr></thead>
+<tbody>
+<tr><td>linux/amd64</td><td>sh</td><td>sh</td><td>sh</td><td>sh</td><td>sh</td><td>sh</td><td>—</td><td>—</td><td>—</td><td>sh</td></tr>
+<tr><td>linux/arm64</td><td>sh</td><td>sh</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>sh</td></tr>
+<tr><td>darwin/arm64</td><td>sh</td><td>sh</td><td>—</td><td>—</td><td>—</td><td>—</td><td>sh</td><td>sh</td><td>—</td><td>sh</td></tr>
+<tr><td>darwin/amd64</td><td>sh</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>sh</td></tr>
+<tr><td>windows/amd64</td><td>ps1</td><td>ps1</td><td>ps1</td><td>—</td><td>—</td><td>ps1</td><td>—</td><td>—</td><td>—</td><td>ps1</td></tr>
+<tr><td>windows/arm64</td><td>ps1</td><td>ps1</td><td>—</td><td>—</td><td>—</td><td>ps1</td><td>—</td><td>—</td><td>ps1</td><td>ps1</td></tr>
+<tr><td>android / ios</td><td colspan="10">packaging docs only (jniLibs / static libs) — not desktop <code>activate</code></td></tr>
+</tbody></table>
+<p><strong>—</strong> = not wired for Go cgo on that pair.</p>
+
+<h2>Activate</h2>
+<pre><code># Linux / macOS — must source (not execute)
+cd example/install
+source ./scripts/activate.sh list
+source ./scripts/activate.sh pure-go      # or nativecpu, cuda, opencl, metal, mlx, …
+cd probe &amp;&amp; go run .
+
+# Windows PowerShell — must dot-source
+cd example\install
+. .\scripts\activate.ps1 list
+. .\scripts\activate.ps1 nativecpu      # or cuda, opencl, …
+cd probe; go run .</code></pre>
+<p>Set <code>WELVET_GO_ROOT</code> if the engine is not sibling <code>../../welvet</code>.
+On Windows set <code>LLVM_MINGW_BIN</code> if llvm-mingw is not <code>C:\llvm-mingw\bin</code>.</p>
+
+<h2>Per operating system — why this folder exists</h2>
+<h3>linux/amd64</h3>
+<p>Desktop Linux + most CI. Ships the densest GPU set (CUDA, ROCm, Vulkan, OpenCL).
+Each backend needs different <code>GOFLAGS</code>, <code>WELVET_*_LIBRARY</code>, and <code>LD_LIBRARY_PATH</code>.
+OpenCL on older distros may need a local rebuild (glibc / libstdc++).</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/linux-amd64">example/install/scripts/linux-amd64</a></p>
+
+<h3>linux/arm64</h3>
+<p>Aarch64 Linux / some SBCs and cloud. CPU + WebGPU; no shipped desktop CUDA/ROCm/Vulkan/OpenCL Go bindings in the env matrix yet.</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/linux-arm64">linux-arm64</a></p>
+
+<h3>darwin/arm64 (Apple Silicon)</h3>
+<p>Only macOS target with shipped <code>nativecpp</code>, <strong>Metal</strong>, and <strong>MLX</strong>.
+Metal uses explicit Mount/SyncToGo; MLX is forward-only SyncToMLX (no TrainMSE twin). Homebrew <code>mlx</code> is the vendor piece for MLX.</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/darwin-arm64">darwin-arm64</a> · book tours <a href="chapters/82-apple-metal.html">§82–88</a> · <a href="chapters/110-apple-mlx.html">§110–113</a></p>
+
+<h3>darwin/amd64 (Intel Mac)</h3>
+<p>Pure Go / WebGPU only — <code>nativecpp</code> is not wired. Use Apple Silicon for Metal/MLX.</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/darwin-amd64">darwin-amd64</a></p>
+
+<h3>windows/amd64</h3>
+<p>No rpath: <code>libwelvet.dll</code> and mingw <code>libc++</code>/<code>libunwind</code> must be on <code>PATH</code>.
+CUDA and <strong>OpenCL (v1.8.2)</strong> each use their own DLL + build tag. PowerShell dot-sources into the session.</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/windows-amd64">windows-amd64</a> · OpenCL <a href="chapters/118-opencl-mount.html">§118–119</a></p>
+
+<h3>windows/arm64 (Snapdragon / WoA)</h3>
+<p>Same PATH rules with aarch64 llvm-mingw. OpenCL (v1.8.1, Adreno) and <strong>QNN Hexagon</strong> live here — not on desktop amd64.</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/windows-arm64">windows-arm64</a> · QNN <a href="chapters/79-qnn.html">§79–81</a></p>
+
+<h3>Android / iOS</h3>
+<p>Packaging docs, not <code>activate</code>. Drop <code>.so</code>/<code>.a</code> into jniLibs / Xcode; vendor GPU/NPU must exist on device.
+Go <code>nativecpp</code> from <code>GOOS=android</code> is not wired — call via JNI using <code>welvet_c.h</code>.</p>
+<p><a href="https://github.com/openfluke/example/tree/main/install/platforms/android.md">android.md</a> ·
+<a href="https://github.com/openfluke/example/tree/main/install/platforms/ios.md">ios.md</a></p>
+
+<h2>Accelerator → book chapters</h2>
+<table>
+<thead><tr><th>Backend</th><th>Go entry</th><th>Tag / sync</th><th>Engine pin</th><th>Book</th></tr></thead>
+<tbody>
+<tr><td>Native CPU</td><td><code>nativecpp</code></td><td>default link</td><td>welvet.cpp 0.67</td><td><a href="chapters/76-nativecpu.html">§76–78</a></td></tr>
+<tr><td>Hexagon NPU</td><td><code>nativeqnn</code></td><td>SyncToQNN</td><td>welvet.qnn 1.1.0</td><td><a href="chapters/79-qnn.html">§79–81</a></td></tr>
+<tr><td>Apple Metal</td><td><code>nativemetal</code></td><td><code>welvet_metal</code></td><td>welvet.metal 0.71</td><td><a href="chapters/82-apple-metal.html">§82–88</a></td></tr>
+<tr><td>NVIDIA CUDA</td><td><code>nativecuda</code></td><td><code>welvet_cuda</code></td><td>welvet.cuda 0.79</td><td><a href="chapters/89-nvidia-cuda.html">§89–95</a></td></tr>
+<tr><td>AMD ROCm</td><td><code>nativerocm</code></td><td><code>welvet_rocm</code></td><td>welvet.rocm 0.79</td><td><a href="chapters/96-amd-rocm.html">§96–102</a></td></tr>
+<tr><td>Vulkan</td><td><code>nativevulkan</code></td><td><code>welvet_vulkan</code></td><td>welvet.vulkan 0.79.1</td><td><a href="chapters/103-vulkan-mount.html">§103–109</a></td></tr>
+<tr><td>Apple MLX</td><td><code>nativemlx</code></td><td>SyncToMLX</td><td>welvet.mlx 1.0.0</td><td><a href="chapters/110-apple-mlx.html">§110–113</a></td></tr>
+<tr><td>OpenCL</td><td><code>nativeopencl</code></td><td><code>welvet_opencl</code></td><td>welvet.opencl 0.79</td><td><a href="chapters/118-opencl-mount.html">§118–119</a></td></tr>
+</tbody></table>
+<p>Language bindings (not Go cgo accelerators): Python <a href="chapters/114-python-install.html">§114–117</a> · TypeScript/npm <a href="chapters/120-typescript-install.html">§120–122</a> — see <em>Language bindings</em> above.</p>
+
+<h2>OpenCL artifacts (v1.8.x)</h2>
+<table>
+<thead><tr><th>native/opencl/…</th><th>Since</th></tr></thead>
+<tbody>
+<tr><td><code>linux_x86_64/libwelvet_opencl.so</code></td><td>v1.8.0</td></tr>
+<tr><td><code>windows_arm64/libwelvet_opencl.dll</code></td><td>v1.8.1</td></tr>
+<tr><td><code>windows_amd64/libwelvet_opencl.dll</code></td><td>v1.8.2</td></tr>
+<tr><td><code>android_arm64-v8a/</code> · <code>android_x86/</code> · <code>android_x86_64/</code></td><td>v1.8.0</td></tr>
+</tbody></table>
+<p>GPU-only — no CPU fallback labeled as OpenCL. Override with <code>WELVET_OPENCL_LIBRARY</code>.
+Validate: <code>WELVET_TEST_OPENCL_GPU=1 go test -tags welvet_opencl ./tests/go_v_opencl</code> from sibling w2a.</p>
+
+</article>
+</div></div>
+<script src="assets/book.js"></script>
+</body></html>

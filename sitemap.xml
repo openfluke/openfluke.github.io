@@ -2,7 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://openfluke.github.io/</loc></url>
   <url><loc>https://openfluke.github.io/welvet/</loc></url>
+  <url><loc>https://openfluke.github.io/welvet/install.html</loc></url>
   <url><loc>https://openfluke.github.io/welvet/toc.html</loc></url>
+  <url><loc>https://openfluke.github.io/welvet/chapters/00-install.html</loc></url>
   <url><loc>https://openfluke.github.io/welvet/chapters/01-welvet.html</loc></url>
   <url><loc>https://openfluke.github.io/welvet/chapters/02-tree.html</loc></url>
   <url><loc>https://openfluke.github.io/welvet/chapters/03-core.html</loc></url>
@@ -115,4 +117,9 @@
   <url><loc>https://openfluke.github.io/welvet/chapters/115-python-backends.html</loc></url>
   <url><loc>https://openfluke.github.io/welvet/chapters/116-python-train-entity.html</loc></url>
   <url><loc>https://openfluke.github.io/welvet/chapters/117-python-layers.html</loc></url>
+  <url><loc>https://openfluke.github.io/welvet/chapters/118-opencl-mount.html</loc></url>
+  <url><loc>https://openfluke.github.io/welvet/chapters/119-opencl-routing.html</loc></url>
+  <url><loc>https://openfluke.github.io/welvet/chapters/120-typescript-install.html</loc></url>
+  <url><loc>https://openfluke.github.io/welvet/chapters/121-typescript-train-entity.html</loc></url>
+  <url><loc>https://openfluke.github.io/welvet/chapters/122-typescript-browser.html</loc></url>
 </urlset>

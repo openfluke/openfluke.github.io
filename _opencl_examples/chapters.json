@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "118-opencl-mount",
+    "num": "118",
+    "title": "OpenCL — mount and forward",
+    "part": "XVIII · OpenCL acceleration (welvet.opencl)",
+    "pkg": "github.com/openfluke/welvet/nativeopencl",
+    "status": "ok",
+    "status_label": "linux/windows + android",
+    "why": "Run a Go layer on an OpenCL GPU with an explicit session lifetime via the independent welvet.opencl library.",
+    "what": "Mount an identity Dense layer, print OpenCL version/identity, forward a Float32 tensor, then SyncToGo.",
+    "body_extra": "<h2>Session ownership</h2><p>Create a session with <code>nativeopencl.Mount</code>, call <code>Forward</code> / <code>TrainMSE</code>, then <code>SyncToGo()</code> before Go ENTITY save. Close discards native updates not synced back. OpenCL is <strong>GPU-only</strong> — a missing GPU or failed OpenCL op returns an error; there is no CPU fallback labeled as OpenCL.</p><h2>Requirements (v1.8.x)</h2>\n<p>Go Welvet <strong>v1.8.0</strong> added <code>nativeopencl</code> + sibling <a href=\"https://github.com/openfluke/welvet.opencl\">welvet.opencl</a> <strong>0.79</strong> (model ABI <strong>1</strong>). <strong>v1.8.1</strong> shipped Windows ARM64; <strong>v1.8.2</strong> ships Windows amd64.</p>\n<table><thead><tr><th>Artifact</th><th>Platform</th></tr></thead><tbody>\n<tr><td><code>native/opencl/linux_x86_64/libwelvet_opencl.so</code></td><td>Linux x86_64</td></tr>\n<tr><td><code>native/opencl/windows_amd64/libwelvet_opencl.dll</code></td><td>Windows amd64 (desktop ICD)</td></tr>\n<tr><td><code>native/opencl/windows_arm64/libwelvet_opencl.dll</code></td><td>Windows ARM64 (e.g. Adreno)</td></tr>\n<tr><td><code>native/opencl/android_*</code></td><td>Android API 28+</td></tr>\n</tbody></table>\n<p>Needs Go/cgo, a vendor OpenCL ICD + GPU driver, and <code>-tags welvet_opencl</code> when you want an OpenCL-only link (drops the CPU sibling). Override discovery with <code>WELVET_OPENCL_LIBRARY</code>. Full OS × backend install matrix: front page <a href=\"../install.html\">Install</a> (and sibling <a href=\"https://github.com/openfluke/example/tree/main/install\">example/install</a>).</p>\n<p>Routing / placement: <a href=\"119-opencl-routing.html\">§119</a>. Live matrices: w2a <code>go_v_opencl</code> with <code>WELVET_TEST_OPENCL_GPU=1</code>.</p>",
+    "run": "cd welvet/examples/118-opencl-mount && source ../env.sh && go run -tags welvet_opencl ."
+  },
+  {
+    "slug": "119-opencl-routing",
+    "num": "119",
+    "title": "OpenCL — accel routing and placement",
+    "part": "XVIII · OpenCL acceleration (welvet.opencl)",
+    "pkg": "github.com/openfluke/welvet/runtime/accel",
+    "status": "ok",
+    "status_label": "linux/windows + android",
+    "why": "Use process-wide OpenCL routing so JSON/Exec.Backend placement can hand layers to the GPU without an explicit Mount in every call site.",
+    "what": "Probe for opencl, Ensure BackendOpenCL, place a two-Dense Stack with default opencl, train one NormalBP step, then close routing.",
+    "body_extra": "<h2>Ensure vs Mount</h2><p><code>accel.Ensure(core.BackendOpenCL)</code> installs the OpenCL router for the process. Leaf layers with <code>Exec.Backend = BackendOpenCL</code> then dispatch through that router. Explicit <code>nativeopencl.Mount</code> remains available when you want a session you own.</p><pre><code>must(accel.Ensure(core.BackendOpenCL))\ndefer accel.Close()\n// placement JSON {\"default\":\"opencl\"} or layer.SetBackend(core.BackendOpenCL)</code></pre><p><code>accel.Probe()</code> reports library presence on Linux amd64, Windows amd64/ARM64, and Android 386/amd64/arm64. GPU init happens on first mount.</p><p>Library install: <a href=\"118-opencl-mount.html\">§118</a>. All-OS env scripts: <a href=\"../install.html\">Install</a>.</p>",
+    "run": "cd welvet/examples/119-opencl-routing && source ../env.sh && go run -tags welvet_opencl ."
+  }
+]

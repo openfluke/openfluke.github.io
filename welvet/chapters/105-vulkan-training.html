@@ -19,8 +19,9 @@
 <body>
 <a class="skip" href="#main">Skip</a>
 <div class="shell">
-<aside class="sidebar"><a class="brand" href="../index.html">Welvet</a><div class="brand-sub">Feature book · v1.7.3</div><div class="nav-group"><h2>Front</h2><a href="../index.html">Title</a><a href="../toc.html">Contents</a></div>
+<aside class="sidebar"><a class="brand" href="../index.html">Welvet</a><div class="brand-sub">Feature book · v1.8.2</div><div class="nav-group"><h2>Front</h2><a href="../index.html">Title</a><a href="../install.html">Install</a><a href="../toc.html">Contents</a></div>
 <div class="nav-group"><h2>I · Orientation</h2>
+<a href="00-install.html">0. Install</a>
 <a href="01-welvet.html">1. What Welvet is</a>
 <a href="02-tree.html">2. Repository map</a>
 </div>
@@ -166,6 +167,15 @@
 <a href="116-python-train-entity.html">116. Python C-ABI</a>
 <a href="117-python-layers.html">117. Python C-ABI</a>
 </div>
+<div class="nav-group"><h2>XVIII · OpenCL acceleration (welvet.opencl)</h2>
+<a href="118-opencl-mount.html">118. OpenCL</a>
+<a href="119-opencl-routing.html">119. OpenCL</a>
+</div>
+<div class="nav-group"><h2>XIX · TypeScript WASM (@openfluke/welvet on npm)</h2>
+<a href="120-typescript-install.html">120. TypeScript / WASM</a>
+<a href="121-typescript-train-entity.html">121. TypeScript / WASM</a>
+<a href="122-typescript-browser.html">122. TypeScript / WASM</a>
+</div>
 </aside>
 <div class="main">
 <div class="topbar">
@@ -309,7 +319,7 @@ func vulkanPlatformOK() bool {
 	return runtime.GOOS == "linux" &amp;&amp; runtime.GOARCH == "amd64"
 }</code></pre>
 <h3>Output</h3>
-<p class="example-meta">exit 0 · last run via <code>go run .</code></p><pre class="example-output"><code>mode=NormalBP schedule=Stack calls=8 loss=6.7954462e-06 weights=synced-to-Go</code></pre>
+<p class="example-meta">Run <code>python3 _gen_welvet_book.py --run</code> to capture output.</p>
 <h3>Validate (harness)</h3><pre><code>cd welvet/examples/105-vulkan-training &amp;&amp; source ../env.sh &amp;&amp; go run .</code></pre>
 </section>
 

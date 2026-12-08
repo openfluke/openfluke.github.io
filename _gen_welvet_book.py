@@ -156,10 +156,238 @@ def title_logo_html() -> str:
 # Chapter catalog — every Welvet feature package
 # ---------------------------------------------------------------------------
 
+def example_lang(example: str) -> str:
+    """Detect book example language: go | python | ts."""
+    s = example.strip()
+    if "package main" in s:
+        return "go"
+    if "@openfluke/welvet" in s or s.startswith(("import {\n", "import {\r", "/**\n", "/**\r")):
+        return "ts"
+    if s.startswith(('"""', "'''", "from ", "import ")):
+        return "python"
+    return "go"
+
+
+def install_section_html(version: str, *, chapter_links: bool = True) -> str:
+    """Full install narrative from example/install — used by ch.0 and install.html."""
+    # Inside chapters/*.html → sibling links. At welvet/install.html → chapters/ prefix.
+    p = "" if chapter_links else "chapters/"
+    return f"""
+<div class="callout"><strong>{esc(version)}</strong>
+<code>go get github.com/openfluke/welvet@{esc(version)}</code>
+· <code>pip install welvet==1.1.2</code>
+· <code>npm install @openfluke/welvet@1.1.1</code>
+· engine walkthrough <a href="https://github.com/openfluke/welvet/blob/main/installation.md">installation.md</a>
+· Go env scripts <a href="https://github.com/openfluke/example/tree/main/install">example/install</a>
+· after Go env is live, <code>cd example/install/probe &amp;&amp; go run .</code> prints <code>accel.Probe()</code>.</div>
+
+<h2>Language bindings — pick your front door</h2>
+<p>Welvet is a <strong>Go</strong> engine. Two published bindings talk to the same model (grids, layers, train, <code>.entity</code>) without rewriting math:</p>
+<table>
+<thead><tr><th>Front door</th><th>Install</th><th>What you get</th><th>Book</th></tr></thead>
+<tbody>
+<tr><td><strong>Go</strong> (reference)</td><td><code>go get github.com/openfluke/welvet@{esc(version)}</code> + <a href="https://github.com/openfluke/example/tree/main/install">example/install</a> env</td><td>Full engine + every accelerator (CUDA, Metal, OpenCL, …) via cgo</td><td>this chapter · §§3+</td></tr>
+<tr><td><strong>Python</strong> (PyPI)</td><td><code>pip install welvet==1.1.2</code></td><td>ctypes C-ABI wheels (<code>welvet.so</code> / <code>welvet.dylib</code>); Linux x86_64 + macOS arm64; optional CUDA/Metal/ROCm/Vulkan inside the wheel</td><td><a href="{p}114-python-install.html">§114–117</a></td></tr>
+<tr><td><strong>TypeScript</strong> (npm)</td><td><code>npm install @openfluke/welvet@1.1.1</code> · or <code>bun add …</code></td><td>Go→WASM isomorphic package for Node, Bun, and browsers (~14&nbsp;MB <code>main.wasm</code>). Pure-Go CPU path — not cgo GPU</td><td><a href="{p}120-typescript-install.html">§120–122</a></td></tr>
+</tbody></table>
+
+<h3>Python — setup + first forward</h3>
+<pre><code>pip install welvet==1.1.2
+python3 - &lt;&lt;'PY'
+import welvet as w
+w.assert_engine_version()
+g = w.create_grid(backend="cpu_tiled")
+w.place_dense(g, {{"in": 8, "out": 4, "act": "relu", "dtype": w.DType.FLOAT32}})
+print(w.forward(g, [0.1]*8))
+w.free_grid(g)
+PY</code></pre>
+<p>Package / CABI contract <strong>1.1.2</strong> · Go engine behind the wheel <strong>v1.7.3</strong>. Docs: <a href="https://github.com/openfluke/w2a/blob/main/python/README.md">w2a/python</a>. Full tour <a href="{p}114-python-install.html">§114</a>.</p>
+
+<h3>TypeScript / npm — setup + first forward</h3>
+<pre><code>npm install @openfluke/welvet@1.1.1
+# or: bun add @openfluke/welvet@1.1.1
+
+npx tsx -e "
+import {{ init, createGrid, assertEngineVersion, DType }} from '@openfluke/welvet';
+await init();
+assertEngineVersion();
+const g = createGrid({{ depth: 1, rows: 1, cols: 1, layers_per_cell: 1 }});
+g.placeDense(JSON.stringify({{ in: 8, out: 4, act: 'relu', dtype: DType.FLOAT32 }}));
+console.log(g.forward(new Float32Array(8).fill(0.1)));
+g.free();
+"</code></pre>
+<p>Browser: copy <code>node_modules/@openfluke/welvet/dist/main.wasm</code> to static assets, then <code>await initBrowser('/assets/main.wasm')</code>. Source: <a href="https://github.com/openfluke/w2a/tree/main/typescript">w2a/typescript</a> · npm <a href="https://www.npmjs.com/package/@openfluke/welvet">@openfluke/welvet</a>. Full tour <a href="{p}120-typescript-install.html">§120</a>.</p>
+
+<p><strong>Not the same install path as Go accelerators.</strong> PyPI wheels and npm WASM do not use <code>example/install</code> activate scripts. Those scripts are for <strong>Go + cgo</strong> (nativecpu / CUDA / OpenCL / …) below.</p>
+
+<h2>Why Go installs are shaped this way</h2>
+<p>Welvet’s default path is <strong>pure Go</strong> (<code>BackendCPUTiled</code>). Every accelerator is
+<strong>opt-in</strong>: a separate sibling engine repo, a thin Go binding, a shipped
+<code>native/&lt;backend&gt;/…</code> library, and a <strong>vendor</strong> driver/SDK you already chose.
+That split is deliberate:</p>
+<ul>
+<li><strong>No silent fallbacks.</strong> Missing CUDA/OpenCL/Metal must hard-error — never pretend a CPU run was GPU.</li>
+<li><strong>No cross-vendor contamination.</strong> CUDA, ROCm, Vulkan, OpenCL, Metal, MLX, and QNN stay in separate repos so one vendor’s headers never leak into another.</li>
+<li><strong>Book chapters stay honest.</strong> A CUDA chapter assumes you activated a CUDA env; it does not ship fifty pages of NVIDIA install into every README.</li>
+<li><strong>Loaders differ by OS.</strong> Linux uses <code>LD_LIBRARY_PATH</code> / rpath; Windows has no rpath so DLLs must sit on <code>PATH</code>; macOS leans on rpath but Metal/MLX still want explicit <code>WELVET_*_LIBRARY</code> when probing.</li>
+<li><strong>Build tags conflict.</strong> <code>-tags welvet_cuda</code> / <code>welvet_opencl</code> / <code>welvet_metal</code> drop the linked CPU sibling for that binary. One backend per shell session.</li>
+</ul>
+<p>So <a href="https://github.com/openfluke/example/tree/main/install">example/install</a> ships
+<strong>one env script per OS × backend</strong> (<code>activate.sh</code> / <code>activate.ps1</code> picks
+<code>$(go env GOOS)-$(go env GOARCH)/env-&lt;backend&gt;</code>). Sourcing takes seconds once the vendor stack exists;
+the hours are almost always <strong>their</strong> toolkit — not Welvet’s API.</p>
+
+{ascii_fig("""
+Tier A  Go only          CGO_ENABLED=0 · BackendCPUTiled / SIMD / WebGPU*
+Tier B  + nativecpu      cgo + libwelvet  (welvet.cpp)
+Tier C  + one accelerator  cgo + native/<backend> + vendor driver/SDK
+                           (cuda | rocm | vulkan | opencl | metal | mlx | qnn)
+""", "Effort tiers — pick A, then B, then at most one C.")}
+
+<h2>Effort tiers</h2>
+<table>
+<thead><tr><th>Tier</th><th>You install</th><th>Typical first time</th></tr></thead>
+<tbody>
+<tr><td><strong>A — Welvet only</strong></td><td>Go 1.22.5+ + module / sibling checkout · <code>env-pure-go</code></td><td>5–15 min</td></tr>
+<tr><td><strong>B — Native CPU</strong></td><td>A + C compiler + bundled <code>libwelvet</code> on the loader path</td><td>Linux/macOS 15–45 min · Windows 45–120 min (llvm-mingw + DLL PATH)</td></tr>
+<tr><td><strong>C — One GPU/NPU</strong></td><td>B + <strong>one</strong> vendor stack</td><td>+30 min – 8 h (CUDA/QAIRT slowest)</td></tr>
+</tbody></table>
+<p>Scripts set Welvet <code>CGO</code>, tags, and paths only. They do <strong>not</strong> install NVIDIA CUDA, AMD ROCm, Vulkan/OpenCL ICDs, Qualcomm QAIRT, or Homebrew <code>mlx</code>.</p>
+
+<h2>Env script matrix (example/install)</h2>
+<table>
+<thead><tr><th>Platform</th><th>pure-go</th><th>nativecpu</th><th>cuda</th><th>rocm</th><th>vulkan</th><th>opencl</th><th>metal</th><th>mlx</th><th>qnn</th><th>webgpu</th></tr></thead>
+<tbody>
+<tr><td>linux/amd64</td><td>sh</td><td>sh</td><td>sh</td><td>sh</td><td>sh</td><td>sh</td><td>—</td><td>—</td><td>—</td><td>sh</td></tr>
+<tr><td>linux/arm64</td><td>sh</td><td>sh</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>sh</td></tr>
+<tr><td>darwin/arm64</td><td>sh</td><td>sh</td><td>—</td><td>—</td><td>—</td><td>—</td><td>sh</td><td>sh</td><td>—</td><td>sh</td></tr>
+<tr><td>darwin/amd64</td><td>sh</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>sh</td></tr>
+<tr><td>windows/amd64</td><td>ps1</td><td>ps1</td><td>ps1</td><td>—</td><td>—</td><td>ps1</td><td>—</td><td>—</td><td>—</td><td>ps1</td></tr>
+<tr><td>windows/arm64</td><td>ps1</td><td>ps1</td><td>—</td><td>—</td><td>—</td><td>ps1</td><td>—</td><td>—</td><td>ps1</td><td>ps1</td></tr>
+<tr><td>android / ios</td><td colspan="10">packaging docs only (jniLibs / static libs) — not desktop <code>activate</code></td></tr>
+</tbody></table>
+<p><strong>—</strong> = not wired for Go cgo on that pair.</p>
+
+<h2>Activate</h2>
+<pre><code># Linux / macOS — must source (not execute)
+cd example/install
+source ./scripts/activate.sh list
+source ./scripts/activate.sh pure-go      # or nativecpu, cuda, opencl, metal, mlx, …
+cd probe &amp;&amp; go run .
+
+# Windows PowerShell — must dot-source
+cd example\\install
+. .\\scripts\\activate.ps1 list
+. .\\scripts\\activate.ps1 nativecpu      # or cuda, opencl, …
+cd probe; go run .</code></pre>
+<p>Set <code>WELVET_GO_ROOT</code> if the engine is not sibling <code>../../welvet</code>.
+On Windows set <code>LLVM_MINGW_BIN</code> if llvm-mingw is not <code>C:\\llvm-mingw\\bin</code>.</p>
+
+<h2>Per operating system — why this folder exists</h2>
+<h3>linux/amd64</h3>
+<p>Desktop Linux + most CI. Ships the densest GPU set (CUDA, ROCm, Vulkan, OpenCL).
+Each backend needs different <code>GOFLAGS</code>, <code>WELVET_*_LIBRARY</code>, and <code>LD_LIBRARY_PATH</code>.
+OpenCL on older distros may need a local rebuild (glibc / libstdc++).</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/linux-amd64">example/install/scripts/linux-amd64</a></p>
+
+<h3>linux/arm64</h3>
+<p>Aarch64 Linux / some SBCs and cloud. CPU + WebGPU; no shipped desktop CUDA/ROCm/Vulkan/OpenCL Go bindings in the env matrix yet.</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/linux-arm64">linux-arm64</a></p>
+
+<h3>darwin/arm64 (Apple Silicon)</h3>
+<p>Only macOS target with shipped <code>nativecpp</code>, <strong>Metal</strong>, and <strong>MLX</strong>.
+Metal uses explicit Mount/SyncToGo; MLX is forward-only SyncToMLX (no TrainMSE twin). Homebrew <code>mlx</code> is the vendor piece for MLX.</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/darwin-arm64">darwin-arm64</a> · book tours <a href="{p}82-apple-metal.html">§82–88</a> · <a href="{p}110-apple-mlx.html">§110–113</a></p>
+
+<h3>darwin/amd64 (Intel Mac)</h3>
+<p>Pure Go / WebGPU only — <code>nativecpp</code> is not wired. Use Apple Silicon for Metal/MLX.</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/darwin-amd64">darwin-amd64</a></p>
+
+<h3>windows/amd64</h3>
+<p>No rpath: <code>libwelvet.dll</code> and mingw <code>libc++</code>/<code>libunwind</code> must be on <code>PATH</code>.
+CUDA and <strong>OpenCL (v1.8.2)</strong> each use their own DLL + build tag. PowerShell dot-sources into the session.</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/windows-amd64">windows-amd64</a> · OpenCL <a href="{p}118-opencl-mount.html">§118–119</a></p>
+
+<h3>windows/arm64 (Snapdragon / WoA)</h3>
+<p>Same PATH rules with aarch64 llvm-mingw. OpenCL (v1.8.1, Adreno) and <strong>QNN Hexagon</strong> live here — not on desktop amd64.</p>
+<p>Folder: <a href="https://github.com/openfluke/example/tree/main/install/scripts/windows-arm64">windows-arm64</a> · QNN <a href="{p}79-qnn.html">§79–81</a></p>
+
+<h3>Android / iOS</h3>
+<p>Packaging docs, not <code>activate</code>. Drop <code>.so</code>/<code>.a</code> into jniLibs / Xcode; vendor GPU/NPU must exist on device.
+Go <code>nativecpp</code> from <code>GOOS=android</code> is not wired — call via JNI using <code>welvet_c.h</code>.</p>
+<p><a href="https://github.com/openfluke/example/tree/main/install/platforms/android.md">android.md</a> ·
+<a href="https://github.com/openfluke/example/tree/main/install/platforms/ios.md">ios.md</a></p>
+
+<h2>Accelerator → book chapters</h2>
+<table>
+<thead><tr><th>Backend</th><th>Go entry</th><th>Tag / sync</th><th>Engine pin</th><th>Book</th></tr></thead>
+<tbody>
+<tr><td>Native CPU</td><td><code>nativecpp</code></td><td>default link</td><td>welvet.cpp 0.67</td><td><a href="{p}76-nativecpu.html">§76–78</a></td></tr>
+<tr><td>Hexagon NPU</td><td><code>nativeqnn</code></td><td>SyncToQNN</td><td>welvet.qnn 1.1.0</td><td><a href="{p}79-qnn.html">§79–81</a></td></tr>
+<tr><td>Apple Metal</td><td><code>nativemetal</code></td><td><code>welvet_metal</code></td><td>welvet.metal 0.71</td><td><a href="{p}82-apple-metal.html">§82–88</a></td></tr>
+<tr><td>NVIDIA CUDA</td><td><code>nativecuda</code></td><td><code>welvet_cuda</code></td><td>welvet.cuda 0.79</td><td><a href="{p}89-nvidia-cuda.html">§89–95</a></td></tr>
+<tr><td>AMD ROCm</td><td><code>nativerocm</code></td><td><code>welvet_rocm</code></td><td>welvet.rocm 0.79</td><td><a href="{p}96-amd-rocm.html">§96–102</a></td></tr>
+<tr><td>Vulkan</td><td><code>nativevulkan</code></td><td><code>welvet_vulkan</code></td><td>welvet.vulkan 0.79.1</td><td><a href="{p}103-vulkan-mount.html">§103–109</a></td></tr>
+<tr><td>Apple MLX</td><td><code>nativemlx</code></td><td>SyncToMLX</td><td>welvet.mlx 1.0.0</td><td><a href="{p}110-apple-mlx.html">§110–113</a></td></tr>
+<tr><td>OpenCL</td><td><code>nativeopencl</code></td><td><code>welvet_opencl</code></td><td>welvet.opencl 0.79</td><td><a href="{p}118-opencl-mount.html">§118–119</a></td></tr>
+</tbody></table>
+<p>Language bindings (not Go cgo accelerators): Python <a href="{p}114-python-install.html">§114–117</a> · TypeScript/npm <a href="{p}120-typescript-install.html">§120–122</a> — see <em>Language bindings</em> above.</p>
+
+<h2>OpenCL artifacts (v1.8.x)</h2>
+<table>
+<thead><tr><th>native/opencl/…</th><th>Since</th></tr></thead>
+<tbody>
+<tr><td><code>linux_x86_64/libwelvet_opencl.so</code></td><td>v1.8.0</td></tr>
+<tr><td><code>windows_arm64/libwelvet_opencl.dll</code></td><td>v1.8.1</td></tr>
+<tr><td><code>windows_amd64/libwelvet_opencl.dll</code></td><td>v1.8.2</td></tr>
+<tr><td><code>android_arm64-v8a/</code> · <code>android_x86/</code> · <code>android_x86_64/</code></td><td>v1.8.0</td></tr>
+</tbody></table>
+<p>GPU-only — no CPU fallback labeled as OpenCL. Override with <code>WELVET_OPENCL_LIBRARY</code>.
+Validate: <code>WELVET_TEST_OPENCL_GPU=1 go test -tags welvet_opencl ./tests/go_v_opencl</code> from sibling w2a.</p>
+"""
+
+
 def chapters(version: str = "v1.0", earned: float = 100.0) -> list[Chapter]:
     C = Chapter
     out: list[Chapter] = []
     earned_i = int(round(earned))
+
+    out.append(C(
+        "00-install", "0", "Install — OS, accelerators, and why", "I · Orientation",
+        "github.com/openfluke/example/install", "ok", "✅ all platforms",
+        why="Readers need one place for <em>every</em> front door — Go + example/install accelerators, "
+            "Python on PyPI, TypeScript/WASM on npm — and <em>why</em> those paths differ — "
+            "before any Dense or CUDA tour.",
+        what="Go pure-default + optional nativecpu/GPU env matrix; "
+             "<code>pip install welvet==1.1.2</code>; "
+             "<code>npm install @openfluke/welvet@1.1.1</code>. "
+             "Pulls from sibling "
+             "<a href=\"https://github.com/openfluke/example/tree/main/install\">example/install</a>, "
+             "<a href=\"https://github.com/openfluke/w2a/tree/main/python\">w2a/python</a>, "
+             "<a href=\"https://github.com/openfluke/w2a/tree/main/typescript\">w2a/typescript</a>, "
+             f"and welvet <a href=\"https://github.com/openfluke/welvet/blob/main/installation.md\">installation.md</a> "
+             f"for <strong>{esc(version)}</strong>.",
+        body_extra=install_section_html(version, chapter_links=True),
+        example=f"""
+package main
+
+import (
+	"fmt"
+	"runtime"
+)
+
+func main() {{
+	fmt.Println("Welvet {version} · install chapter")
+	fmt.Printf("host %s/%s\\n", runtime.GOOS, runtime.GOARCH)
+	fmt.Println("module: go get github.com/openfluke/welvet@{version}")
+	fmt.Println("scripts: https://github.com/openfluke/example/tree/main/install")
+	fmt.Println("activate: source example/install/scripts/activate.sh list")
+	fmt.Println("windows:  . .\\\\example\\\\install\\\\scripts\\\\activate.ps1 list")
+	fmt.Println("probe:    cd example/install/probe && go run .")
+}}
+""",
+        run="cd welvet/examples/00-install && source ../env.sh && go run .",
+    ))
 
     out.append(C(
         "01-welvet", "1", "What Welvet is", "I · Orientation",
@@ -169,7 +397,8 @@ def chapters(version: str = "v1.0", earned: float = 100.0) -> list[Chapter]:
             "per folder, storage-truth dtypes/quants, Dense as the shared MatVec microkernel, "
             "tests only in <code>w2a</code>, apps only in <code>apps/</code>.",
         what="An AI engine in Go: layers, 34 dtypes, 20 quant formats, and Go execution paths "
-             f"(CPU tiled · Plan 9 SIMD · WebGPU), plus optional C++, QNN, Apple Metal, Apple MLX, NVIDIA CUDA, AMD ROCm and Vulkan libraries. Version tracks a 100-point scorecard "
+             f"(CPU tiled · Plan 9 SIMD · WebGPU), plus optional C++, QNN, Apple Metal, Apple MLX, NVIDIA CUDA, AMD ROCm, Vulkan, and OpenCL libraries. "
+             f"Install story: <a href=\"00-install.html\">§0</a>. Version tracks a 100-point scorecard "
              f"(today <strong>{esc(version)}</strong> · {earned_i}/100).",
         body_extra=ascii_fig("""
 Rules
@@ -2541,6 +2770,9 @@ BF16 convert; ~4.3× geo-mean on 34-dtype deep suite vs prior Go; Dense-backed p
 <li><strong>v1.1.7</strong> — Full NativeCPU TrainMode C ABI (stack/parallel/grid/line) +
 <code>SyncWeightsFromNative</code> (<a href="76-nativecpu.html">§76</a> ·
 <a href="77-native-layers.html">§77</a> · <a href="78-native-trainmodes.html">§78</a>)</li>
+<li><strong>v1.8.2</strong> — Windows <strong>amd64</strong> OpenCL artifact (<code>native/opencl/windows_amd64/libwelvet_opencl.dll</code>), <code>nativeopencl</code> discovery + <code>accel</code> probe on desktop Windows. Pin still <strong>welvet.opencl 0.79</strong>. Book Orientation <a href="00-install.html">§0</a> covers Go/Python/npm front doors; OpenCL <a href="118-opencl-mount.html">§118–119</a>; TypeScript/WASM <a href="120-typescript-install.html">§120–122</a>. Go engine remains 100/100.</li>
+<li><strong>v1.8.1</strong> — Windows <strong>ARM64</strong> OpenCL + expanded <a href="https://github.com/openfluke/welvet/blob/main/installation.md">installation.md</a>. <a href="../install.html">Install</a> · <a href="118-opencl-mount.html">§118–119</a>.</li>
+<li><strong>v1.8.0</strong> — OpenCL GPU via <code>nativeopencl</code> + independent <a href="https://github.com/openfluke/welvet.opencl">welvet.opencl</a> <strong>0.79</strong> (ABI 1). Explicit mount/train/SyncToGo and JSON/Exec routing; GPU-only (no CPU fallback). Linux + Android artifacts first. <a href="118-opencl-mount.html">§118–119</a>.</li>
 <li><strong>v1.7.3</strong> — Python C-ABI <strong>1.1.2</strong> on PyPI (<code>pip install welvet==1.1.2</code>): <code>create_grid(backend=…)</code> + accel probe/routing for CUDA / Metal / ROCm / Vulkan / … Wheels ship matching <code>welvet.so</code> / <code>welvet.dylib</code>. Book <a href="114-python-install.html">§114–117</a>; Go engine remains 100/100.</li>
 <li><strong>v1.7.0</strong> — Apple MLX forward-only GPU via <code>nativemlx</code> + independent <a href="https://github.com/openfluke/welvet.mlx">welvet.mlx</a> <strong>1.0.0</strong>. Explicit <code>SyncToMLX</code> / <code>BackendMLX</code> / <code>PreferMLX</code> on <strong>Apple silicon macOS</strong>; no TrainMSE on MLX; caps reject unsupported mounts. <a href="110-apple-mlx.html">§110–113</a>; Go engine remains 100/100.</li>
 <li><strong>v1.6.0</strong> — Vulkan GPU via <code>nativevulkan</code> + independent <a href="https://github.com/openfluke/welvet.vulkan">welvet.vulkan</a> <strong>0.79</strong> (ABI 1). Explicit mount/train/SyncToGo on <strong>Linux x86_64</strong>; JSON Go/C++/Vulkan routing on Linux amd64. <a href="103-vulkan-mount.html">§103–109</a>; Go engine remains 100/100. Pure-Vulkan contract: no silent host fallback labeled as Vulkan.</li>
@@ -2558,7 +2790,8 @@ BF16 convert; ~4.3× geo-mean on 34-dtype deep suite vs prior Go; Dense-backed p
 <a href="96-amd-rocm.html">§96</a>; Vulkan as <code>welvet.vulkan</code> — see
 <a href="103-vulkan-mount.html">§103</a>; MLX as <code>welvet.mlx</code> — see
 <a href="110-apple-mlx.html">§110</a> · sibling
-<a href="https://github.com/openfluke/welvet.mlx">github.com/openfluke/welvet.mlx</a>). FastProxy can match/beat StepBP <em>Acc</em> on sine/copy toys; Sparse wins Lucy <em>Score</em> via Avail.
+<a href="https://github.com/openfluke/welvet.mlx">github.com/openfluke/welvet.mlx</a>; OpenCL as <code>welvet.opencl</code> — see
+<a href="118-opencl-mount.html">§118</a>). FastProxy can match/beat StepBP <em>Acc</em> on sine/copy toys; Sparse wins Lucy <em>Score</em> via Avail.
 Do not write “Sparse is better backprop.” Engine v1 ≠ “beats PyTorch.”</div>
 """,
         example=f"""
@@ -3579,6 +3812,12 @@ func main() {
     for item in json.loads((ROOT / "_python_examples" / "chapters.json").read_text(encoding="utf-8")):
         folder = ROOT / "_python_examples" / item["slug"]
         out.append(C(**item, example=(folder / "main.py").read_text(encoding="utf-8")))
+    for item in json.loads((ROOT / "_opencl_examples" / "chapters.json").read_text(encoding="utf-8")):
+        folder = ROOT / "_opencl_examples" / item["slug"]
+        out.append(C(**item, example=(folder / "main.go").read_text(encoding="utf-8")))
+    for item in json.loads((ROOT / "_typescript_examples" / "chapters.json").read_text(encoding="utf-8")):
+        folder = ROOT / "_typescript_examples" / item["slug"]
+        out.append(C(**item, example=(folder / "main.ts").read_text(encoding="utf-8")))
     return out
 
 
@@ -3587,7 +3826,7 @@ func main() {
 # ---------------------------------------------------------------------------
 
 PARTS_NAV = [
-    ("I · Orientation", ["01-welvet", "02-tree"]),
+    ("I · Orientation", ["00-install", "01-welvet", "02-tree"]),
     ("II · Foundation", ["03-core", "04-weights", "05-quant", "06-simd", "07-webgpu", "08-tiling", "09-architecture", "10-fusedgpu"]),
     ("III · Layers", [
         "11-dense", "12-mha", "13-swiglu", "14-rmsnorm", "15-layernorm", "16-embedding", "17-softmax",
@@ -3630,6 +3869,12 @@ PARTS_NAV = [
     ("XVII · Python C-ABI (welvet on PyPI)", [
         "114-python-install", "115-python-backends", "116-python-train-entity", "117-python-layers",
     ]),
+    ("XVIII · OpenCL acceleration (welvet.opencl)", [
+        "118-opencl-mount", "119-opencl-routing",
+    ]),
+    ("XIX · TypeScript WASM (@openfluke/welvet on npm)", [
+        "120-typescript-install", "121-typescript-train-entity", "122-typescript-browser",
+    ]),
 ]
 
 
@@ -3639,6 +3884,7 @@ def nav_html(by_slug: dict[str, Chapter], prefix: str, version: str) -> str:
         f'<div class="brand-sub">Feature book · {esc(version)}</div>'
         f'<div class="nav-group"><h2>Front</h2>'
         f'<a href="{prefix}index.html">Title</a>'
+        f'<a href="{prefix}install.html">Install</a>'
         f'<a href="{prefix}toc.html">Contents</a></div>'
     ]
     for part, slugs in PARTS_NAV:
@@ -3667,13 +3913,18 @@ def chapter_body_html(c: Chapter, run_info: dict | None, *, for_print: bool = Fa
     validate = f"<h3>Validate (harness)</h3>{code(c.run)}" if c.run else ""
 
     example_section = ""
-    is_python = c.example.strip().startswith(('"""', "'''", "from ", "import ")) and "package main" not in c.example
+    lang = example_lang(c.example)
     if c.example.strip() and c.runnable:
-        if is_python:
+        if lang == "python":
             run_cmd = f"cd welvet/examples/{c.slug} && python3 main.py"
             run_via = "python3 main.py"
             src_name = "main.py"
             heading = "Python example"
+        elif lang == "ts":
+            run_cmd = f"cd welvet/examples/{c.slug} && npx tsx main.ts"
+            run_via = "npx tsx main.ts"
+            src_name = "main.ts"
+            heading = "TypeScript example"
         else:
             run_cmd = f"cd welvet/examples/{c.slug} && source ../env.sh && go run ."
             run_via = "go run ."
@@ -3707,7 +3958,7 @@ def chapter_body_html(c: Chapter, run_info: dict | None, *, for_print: bool = Fa
 </section>
 """
     elif c.example.strip():
-        heading = "Python example" if is_python else "Go example"
+        heading = {"python": "Python example", "ts": "TypeScript example"}.get(lang, "Go example")
         example_section = f"""
 <section class="examples" id="examples">
 <h2>{heading}</h2>
@@ -3838,9 +4089,13 @@ def write_example_files(chs: list[Chapter]) -> None:
             continue
         d = EXAMPLES / c.slug
         d.mkdir(parents=True, exist_ok=True)
-        if "package main" in c.example:
+        lang = example_lang(c.example)
+        if lang == "go":
             (d / "main.go").write_text(c.example.strip() + "\n", encoding="utf-8")
             src_skip = "main.go"
+        elif lang == "ts":
+            (d / "main.ts").write_text(c.example.strip() + "\n", encoding="utf-8")
+            src_skip = "main.ts"
         else:
             (d / "main.py").write_text(c.example.strip() + "\n", encoding="utf-8")
             src_skip = "main.py"
@@ -3851,6 +4106,8 @@ def write_example_files(chs: list[Chapter]) -> None:
             "_vulkan_examples",
             "_mlx_examples",
             "_python_examples",
+            "_opencl_examples",
+            "_typescript_examples",
         ):
             source = ROOT / root_name / c.slug
             if source.is_dir():
@@ -3876,6 +4133,12 @@ def write_example_files(chs: list[Chapter]) -> None:
     py = ROOT / "_python_examples"
     shutil.copy2(py / "run_python.sh", EXAMPLES / "run_python.sh")
     (EXAMPLES / "run_python.sh").chmod(0o755)
+    opencl = ROOT / "_opencl_examples"
+    shutil.copy2(opencl / "run_opencl.sh", EXAMPLES / "run_opencl.sh")
+    (EXAMPLES / "run_opencl.sh").chmod(0o755)
+    ts = ROOT / "_typescript_examples"
+    shutil.copy2(ts / "run_typescript.sh", EXAMPLES / "run_typescript.sh")
+    (EXAMPLES / "run_typescript.sh").chmod(0o755)
 
 
 def run_all_examples(chs: list[Chapter], timeout: float = 90.0) -> dict[str, dict]:
@@ -3912,8 +4175,8 @@ def run_all_examples(chs: list[Chapter], timeout: float = 90.0) -> dict[str, dic
         if not c.runnable or not c.example.strip():
             continue
         d = EXAMPLES / c.slug
-        is_python = "package main" not in c.example
-        if is_python:
+        lang = example_lang(c.example)
+        if lang == "python":
             if not (d / "main.py").is_file():
                 continue
             print(f"  run {c.slug} (python) …", flush=True)
@@ -3925,6 +4188,49 @@ def run_all_examples(chs: list[Chapter], timeout: float = 90.0) -> dict[str, dic
                     text=True,
                     timeout=timeout,
                     env=py_env,
+                )
+            except subprocess.TimeoutExpired:
+                results[c.slug] = {
+                    "exit_code": 124,
+                    "stdout": "",
+                    "stderr": f"timeout after {timeout}s",
+                    "combined": f"timeout after {timeout}s",
+                }
+                continue
+            combined = proc.stdout
+            if proc.stderr:
+                combined = (combined + "\n" if combined else "") + proc.stderr
+            results[c.slug] = {
+                "exit_code": proc.returncode,
+                "stdout": proc.stdout,
+                "stderr": proc.stderr,
+                "combined": _trim_output(combined.rstrip()),
+            }
+            mark = "OK" if proc.returncode == 0 else "FAIL"
+            print(f"    {mark} ({proc.returncode})", flush=True)
+            continue
+        if lang == "ts":
+            if not (d / "main.ts").is_file():
+                continue
+            print(f"  run {c.slug} (typescript) …", flush=True)
+            try:
+                subprocess.run(
+                    ["npm", "install", "--no-save", "@openfluke/welvet@1.1.1"],
+                    cwd=d,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                    env=env,
+                    shell=True,
+                )
+                proc = subprocess.run(
+                    ["npx", "--yes", "tsx", "main.ts"],
+                    cwd=d,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                    env=env,
+                    shell=True,
                 )
             except subprocess.TimeoutExpired:
                 results[c.slug] = {
@@ -4030,7 +4336,7 @@ def title_page(version: str, pdf_name: str, chs: list[Chapter]) -> str:
         (str(len(chs)), "Chapters"),
         ("34", "Dtypes"),
         ("20", "Quant formats"),
-        ("3 + 7", "Go paths + native engines"),
+        ("3 + 8", "Go paths + native engines"),
     ]
     stats_html = "".join(
         f'<div class="stat"><div class="stat-num">{esc(n)}</div>'
@@ -4087,8 +4393,9 @@ def title_page(version: str, pdf_name: str, chs: list[Chapter]) -> str:
 <h1><span class="grad">Welvet</span></h1>
 <p class="subtitle">{esc(SEO_TAGLINE)} — why and what for every package, with runnable Go examples. Built from the Welvet tree, not a loom paste.</p>
 <div class="cta-row">
-<a class="btn btn-primary" href="toc.html">Read the contents</a>
-<a class="btn btn-ghost" href="chapters/01-welvet.html">Start reading</a>
+<a class="btn btn-primary" href="install.html">Install</a>
+<a class="btn btn-ghost" href="toc.html">Contents</a>
+<a class="btn btn-ghost" href="chapters/00-install.html">Start · Ch 0</a>
 <a class="btn btn-ghost" href="https://github.com/openfluke/welvet">Source</a>
 {pdf_btn}
 </div>
@@ -4114,19 +4421,19 @@ def title_page(version: str, pdf_name: str, chs: list[Chapter]) -> str:
 <!-- Video showcase (hand content — keep in generator so release.sh doesn't wipe it) -->
 <div class="video-showcase-section">
 <div class="vss-header">
-<span class="vss-badge">Welvet 1.7</span>
+<span class="vss-badge">Welvet 1.8</span>
 <h2>Continuous On-Device AI Training &amp; Volumetric Architecture</h2>
-<p>Welvet the Go AI engine — on-device training, volumetric nets, and the 1.7 path.</p>
+<p>Welvet the Go AI engine — on-device training, volumetric nets, and the 1.8 OpenCL path.</p>
 </div>
 <div class="hero-media-container">
 <div class="hero-media-backdrop"></div>
 <div class="hero-media-frame">
 <div class="hero-media-bar">
 <div class="bar-dots"><span></span><span></span><span></span></div>
-<div class="bar-title">Welvet 1.7 · Continuous On-Device AI Training &amp; Volumetric Architecture</div>
+<div class="bar-title">Welvet 1.8 · Continuous On-Device AI Training &amp; Volumetric Architecture</div>
 </div>
 <div class="video-wrap">
-<iframe src="https://www.youtube-nocookie.com/embed/f9UBcRNHj4Y" title="Welvet 1.7: Continuous On-Device AI Training &amp; Volumetric Architecture" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+<iframe src="https://www.youtube-nocookie.com/embed/f9UBcRNHj4Y" title="Welvet 1.8: Continuous On-Device AI Training &amp; Volumetric Architecture" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
 </div>
 </div>
 </div>
@@ -4157,6 +4464,52 @@ def title_page(version: str, pdf_name: str, chs: list[Chapter]) -> str:
 """
 
 
+def install_page(version: str) -> str:
+    """Front-matter twin of chapter 0 — same body, root-relative chapter links."""
+    body = (
+        '<p class="lede">Same content as Orientation <a href="chapters/00-install.html">'
+        "chapter 0</a> — kept here so Install is one click from the title page before the TOC.</p>"
+        + install_section_html(version, chapter_links=False)
+    )
+    nav = (
+        '<aside class="sidebar"><a class="brand" href="index.html">Welvet</a>'
+        f'<div class="brand-sub">Feature book · {esc(version)}</div>'
+        '<div class="nav-group"><h2>Front</h2>'
+        '<a href="index.html">Title</a>'
+        '<a href="install.html">Install</a>'
+        '<a href="toc.html">Contents</a></div></aside>'
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+{seo_head(
+        title=f"Install — Welvet {version} · OS and accelerators",
+        description=f"Install Welvet {version}: Go + example/install OS×accelerators, pip welvet==1.1.2, npm @openfluke/welvet@1.1.1.",
+        path="/welvet/install.html",
+    )}
+<link rel="stylesheet" href="assets/book.css"/>
+</head>
+<body>
+<div class="shell">
+{nav}
+<div class="main">
+<div class="topbar">
+<button class="menu-btn" id="menu-btn" type="button">Menu</button>
+<div class="meta">Front</div>
+<nav class="pager"><a href="index.html">← Title</a><a href="chapters/00-install.html">Ch 0 →</a></nav>
+</div>
+<article class="content" id="main">
+<p class="chapter-kicker">Before the chapters · also §0</p>
+<h1>Install — OS, accelerators, and why</h1>
+{body}
+</article>
+</div></div>
+<script src="assets/book.js"></script>
+</body></html>
+"""
+
+
 def toc_page(chs: list[Chapter], version: str) -> str:
     by = {c.slug: c for c in chs}
     nav = nav_html(by, "", version)
@@ -4167,7 +4520,7 @@ def toc_page(chs: list[Chapter], version: str) -> str:
         '<aside class="sidebar"><a class="brand" href="index.html">Welvet</a>'
         f'<div class="brand-sub">Feature book · {esc(version)}</div>'
         '<div class="nav-group"><h2>Front</h2>'
-        '<a href="index.html">Title</a><a href="toc.html">Contents</a></div>'
+        '<a href="index.html">Title</a><a href="install.html">Install</a><a href="toc.html">Contents</a></div>'
     ]
     for part, slugs in PARTS_NAV:
         parts.append(f'<div class="nav-group"><h2>{esc(part)}</h2>')
@@ -4216,11 +4569,12 @@ def toc_page(chs: list[Chapter], version: str) -> str:
 <div class="topbar">
 <button class="menu-btn" id="menu-btn" type="button">Menu</button>
 <div class="meta">Front</div>
-<nav class="pager"><a href="index.html">← Title</a><a href="chapters/01-welvet.html">Ch 1 →</a></nav>
+<nav class="pager"><a href="install.html">← Install</a><a href="chapters/01-welvet.html">Ch 1 →</a></nav>
 </div>
 <article class="content" id="main">
 <p class="chapter-kicker">Index</p>
 <h1>Table of contents</h1>
+<p class="lede">New here? Start with <a href="install.html">Install</a> / Orientation <a href="chapters/00-install.html">§0</a> (Go × OS × accelerators, plus Python PyPI + TypeScript npm), then the chapter list.</p>
 {"".join(body)}
 </article>
 </div></div>
@@ -4476,6 +4830,8 @@ def main() -> None:
         "Vulkan GPU: chapters 103–109; run `./run_vulkan.sh` on Linux amd64 with `libwelvet_vulkan` + Vulkan loader/runtime (sibling github.com/openfluke/welvet.vulkan). Soft-SKIP without a GPU. No silent host fallback labeled as Vulkan.\n\n"
         "Apple MLX (v1.7): chapters 110–113; run `./run_mlx.sh` on Apple silicon macOS with `libwelvet_mlx` installed (sibling github.com/openfluke/welvet.mlx). Forward-only `nativemlx` / `BackendMLX` / `SyncToMLX`; validate with w2a `go_v_mlx`. No TrainMSE on MLX.\n\n"
         "Python C-ABI (v1.7.3 / PyPI 1.1.2): chapters 114–117; run `./run_python.sh` or `pip install welvet==1.1.2 && python3 main.py`. Soft-SKIP when an accelerator lib is present but no device.\n\n"
+        "OpenCL (v1.8.x): chapters 118–119; front **Install** page for all OS × backends. Run `./run_opencl.sh` (or `go run -tags welvet_opencl .`) with `libwelvet_opencl` on Linux amd64, Windows amd64/ARM64, or Android. Env scripts: sibling example/install (`activate opencl`). GPU-only — no CPU fallback. Validate with w2a `go_v_opencl`.\n\n"
+        "TypeScript / WASM (npm @openfluke/welvet 1.1.1): chapters 120–122; run `./run_typescript.sh` or `npm install @openfluke/welvet@1.1.1 && npx tsx main.ts`. Browser: `initBrowser('/assets/main.wasm')`. Source: sibling w2a/typescript.\n\n"
         "```bash\n"
         "cd welvet/examples/01-welvet\n"
         "source ../env.sh   # shared GOCACHE — required for webgpu/CGO examples\n"
@@ -4521,6 +4877,7 @@ def main() -> None:
         print(f"Upload: gh release upload {version} {pdf_path}")
 
     (BOOK / "index.html").write_text(title_page(version, pdf_name, chs), encoding="utf-8")
+    (BOOK / "install.html").write_text(install_page(version), encoding="utf-8")
     (BOOK / "toc.html").write_text(toc_page(chs, version), encoding="utf-8")
     (ROOT / "index.html").write_text(
         "<!DOCTYPE html>\n"
@@ -4539,6 +4896,7 @@ def main() -> None:
     sitemap_urls = [
         f"{SITE_ORIGIN}/",
         f"{SITE_ORIGIN}/welvet/",
+        f"{SITE_ORIGIN}/welvet/install.html",
         f"{SITE_ORIGIN}/welvet/toc.html",
         *[f"{SITE_ORIGIN}/welvet/chapters/{c.slug}.html" for c in chs],
     ]
@@ -4570,10 +4928,9 @@ def main() -> None:
         "```\n\n"
         f"PDF is **not** committed — version **{version}** from sibling `../welvet/README.md`, "
         f"upload `dist/{pdf_name}` to [GitHub Releases]({RELEASES_URL}).\n\n"
-        "**v1.7.0** adds forward-only Apple MLX via sibling "
-        "[`welvet.mlx`](https://github.com/openfluke/welvet.mlx) (`nativemlx` / `BackendMLX`). "
-        "**v1.6.x** shipped Vulkan chapters (§103–109) for "
-        "[`welvet.vulkan`](https://github.com/openfluke/welvet.vulkan) (`nativevulkan`).\n",
+        f"**[{version} Install](welvet/install.html)** — all OS × accelerators (front matter, before chapters). "
+        "OpenCL §118–119; Windows amd64 OpenCL since **v1.8.2**. "
+        "**v1.7.0** Apple MLX (`welvet.mlx`); **v1.6.x** Vulkan §103–109.\n",
         encoding="utf-8",
     )
     print(f"OK: {len(chs)} chapters → {BOOK}")

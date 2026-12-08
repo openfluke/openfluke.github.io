@@ -1,5 +1,11 @@
 [
   {
+    "slug": "00-install",
+    "num": "0",
+    "title": "Install \u2014 OS, accelerators, and why",
+    "has_main": true
+  },
+  {
     "slug": "01-welvet",
     "num": "1",
     "title": "What Welvet is",
@@ -669,6 +675,36 @@
     "slug": "117-python-layers",
     "num": "117",
     "title": "Python C-ABI \u2014 MHA place and prepare_grid",
+    "has_main": true
+  },
+  {
+    "slug": "118-opencl-mount",
+    "num": "118",
+    "title": "OpenCL \u2014 mount and forward",
+    "has_main": true
+  },
+  {
+    "slug": "119-opencl-routing",
+    "num": "119",
+    "title": "OpenCL \u2014 accel routing and placement",
+    "has_main": true
+  },
+  {
+    "slug": "120-typescript-install",
+    "num": "120",
+    "title": "TypeScript / WASM \u2014 npm install and Dense forward",
+    "has_main": true
+  },
+  {
+    "slug": "121-typescript-train-entity",
+    "num": "121",
+    "title": "TypeScript / WASM \u2014 trainSGD and .entity round-trip",
+    "has_main": true
+  },
+  {
+    "slug": "122-typescript-browser",
+    "num": "122",
+    "title": "TypeScript / WASM \u2014 browser initBrowser",
     "has_main": true
   }
 ]
