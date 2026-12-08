@@ -320,7 +320,8 @@ func vulkanPlatformOK() bool {
 	return runtime.GOOS == "linux" &amp;&amp; runtime.GOARCH == "amd64"
 }</code></pre>
 <h3>Output</h3>
-<p class="example-meta">Run <code>python3 _gen_welvet_book.py --run</code> to capture output.</p>
+<p class="example-meta">exit 0 · last run via <code>go run .</code></p><pre class="example-output"><code>Go parameters unchanged before SyncToGo
+weights returned to Go; saved=/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/.cache/tmp/welvet-vulkan-entity-1345800192/trained.entity; reload=exact</code></pre>
 <h3>Validate (harness)</h3><pre><code>cd welvet/examples/106-vulkan-save-weights &amp;&amp; source ../env.sh &amp;&amp; go run .</code></pre>
 </section>
 

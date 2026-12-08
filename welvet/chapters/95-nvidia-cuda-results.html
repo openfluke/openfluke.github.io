@@ -223,7 +223,20 @@ func main() {
 	fmt.Println("  ../run_nvidia.sh")
 }</code></pre>
 <h3>Output</h3>
-<p class="example-meta">Run <code>python3 _gen_welvet_book.py --run</code> to capture output.</p>
+<p class="example-meta">exit 0 · last run via <code>go run .</code></p><pre class="example-output"><code>NVIDIA CUDA results pointers (not a live benchmark)
+
+Engine pin: welvet.cuda 0.79 · model ABI 1 · Go binding: nativecuda (Welvet v1.4.0)
+Usage tour: 89 mount · 90 Mamba dtypes · 91 train modes · 92 SyncToGo/ENTITY · 93 JSON · 94 mixed
+
+Live matrices (sibling checkouts):
+  cd ../../w2a &amp;&amp; go test ./tests/go_v_cuda -count=1 -timeout 180m
+  cd ../../welvet.cuda/examples/cuda_smoke &amp;&amp; go run .
+
+Install shared library into Go:
+  cd ../../welvet.cuda &amp;&amp; ./scripts/linux_install_go.sh
+
+Small usage tour without the large matrix:
+  ../run_nvidia.sh</code></pre>
 <h3>Validate (harness)</h3><pre><code>cd welvet/examples/95-nvidia-cuda-results &amp;&amp; source ../env.sh &amp;&amp; go run .</code></pre>
 </section>
 

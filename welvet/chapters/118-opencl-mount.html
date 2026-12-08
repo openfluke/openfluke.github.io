@@ -277,7 +277,11 @@ func run() error {
 	return nil
 }</code></pre>
 <h3>Output</h3>
-<p class="example-meta">Run <code>python3 _gen_welvet_book.py --run</code> to capture output.</p>
+<p class="example-meta">exit 0 · last run via <code>go run .</code></p><pre class="example-output"><code>library /srv/gs/experiments/welvets/welvet/native/opencl/linux_x86_64/libwelvet_opencl.so
+present true
+version 0.79
+identity opencl:NVIDIA Corporation:NVIDIA GeForce GTX 1650 SUPER:gpu=0:driver=620.73.04:precision=f64
+input=[0.5 -0.25] output=[0.5 -0.25]</code></pre>
 <h3>Validate (harness)</h3><pre><code>cd welvet/examples/118-opencl-mount &amp;&amp; source ../env.sh &amp;&amp; go run -tags welvet_opencl .</code></pre>
 </section>
 

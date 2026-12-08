@@ -226,7 +226,17 @@ func main() {
 	fmt.Println("Small verification: ./run.sh -profile smoke -samples 1 -iters 1 -steps 8")
 }</code></pre>
 <h3>Output</h3>
-<p class="example-meta">Run <code>python3 _gen_welvet_book.py --run</code> to capture output.</p>
+<p class="example-meta">exit 0 · last run via <code>go run .</code></p><pre class="example-output"><code>Captured Mamba forward excerpt, supplied 2026-10-27 (not a live benchmark)
+dtype             Go ms       C++ ms     Metal ms    Metal/Go x    Metal/C++ x
+float64         89.3145     236.2417      28.9586         3.084          8.158
+float32         69.0185     225.8129      29.0104         2.379          7.784
+float16        190.5450    1155.9022      28.9468         6.583         39.932
+bfloat16       149.3513    1049.1798      29.0033         5.149         36.174
+fp8e4m3        265.8816    1519.8743      29.1590         9.118         52.124
+Go/Metal exact bits and within-tolerance agreement: 100%/100% across all 12 supplied forward rows.
+Full excerpt and metric definitions: ../apple_stress_test/README.md
+Run your own 34-dtype / 29-mode matrix: cd ../apple_stress_test &amp;&amp; ./run.sh
+Small verification: ./run.sh -profile smoke -samples 1 -iters 1 -steps 8</code></pre>
 <h3>Validate (harness)</h3><pre><code>cd welvet/examples/88-apple-mamba-results &amp;&amp; source ../env.sh &amp;&amp; go run .</code></pre>
 </section>
 

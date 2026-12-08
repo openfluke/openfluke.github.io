@@ -282,7 +282,8 @@ func run() error {
 	return nil
 }</code></pre>
 <h3>Output</h3>
-<p class="example-meta">Run <code>python3 _gen_welvet_book.py --run</code> to capture output.</p>
+<p class="example-meta">exit 0 · last run via <code>go run .</code></p><pre class="example-output"><code>probe opencl available=true note=linux amd64, windows amd64/arm64, or android 386/amd64/arm64; GPU checked on first mount
+routed NormalBP loss=0.01103678912222919 opencl_routing=true</code></pre>
 <h3>Validate (harness)</h3><pre><code>cd welvet/examples/119-opencl-routing &amp;&amp; source ../env.sh &amp;&amp; go run -tags welvet_opencl .</code></pre>
 </section>
 

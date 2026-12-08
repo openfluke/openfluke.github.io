@@ -257,7 +257,9 @@ func vulkanPlatformOK() bool {
 	return runtime.GOOS == "linux" &amp;&amp; runtime.GOARCH == "amd64"
 }</code></pre>
 <h3>Output</h3>
-<p class="example-meta">Run <code>python3 _gen_welvet_book.py --run</code> to capture output.</p>
+<p class="example-meta">exit 0 · last run via <code>go run .</code></p><pre class="example-output"><code>backend=vulkan version=0.79.1
+device=vulkan:NVIDIA GeForce GTX 1650 SUPER:idx=0:api=1.4.357:type=2:mem=4552916992:f64=1
+input=[0.5 -0.25] output=[0.5 -0.25] shape=[1 2]</code></pre>
 <h3>Validate (harness)</h3><pre><code>cd welvet/examples/103-vulkan-mount &amp;&amp; source ../env.sh &amp;&amp; go run .</code></pre>
 </section>
 

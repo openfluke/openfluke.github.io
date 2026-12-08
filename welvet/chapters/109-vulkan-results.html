@@ -223,7 +223,20 @@ func main() {
 	fmt.Println("  ../run_vulkan.sh")
 }</code></pre>
 <h3>Output</h3>
-<p class="example-meta">Run <code>python3 _gen_welvet_book.py --run</code> to capture output.</p>
+<p class="example-meta">exit 0 · last run via <code>go run .</code></p><pre class="example-output"><code>Vulkan results pointers (not a live benchmark)
+
+Engine pin: welvet.vulkan 0.79 · model ABI 1 · Go binding: nativevulkan (Welvet v1.6.0)
+Usage tour: 103 mount · 104 Mamba dtypes · 105 train modes · 106 SyncToGo/ENTITY · 107 JSON · 108 mixed
+
+Live matrices (sibling checkouts):
+  cd ../../w2a &amp;&amp; go test ./tests/go_v_vulkan -count=1 -timeout 180m
+  cd ../../welvet.vulkan &amp;&amp; ./scripts/build_linux.sh &amp;&amp; ./build/example_vulkan_smoke
+
+Install shared library into Go:
+  cd ../../welvet.vulkan &amp;&amp; ./scripts/linux_install_go.sh
+
+Small usage tour without the large matrix:
+  ../run_vulkan.sh</code></pre>
 <h3>Validate (harness)</h3><pre><code>cd welvet/examples/109-vulkan-results &amp;&amp; source ../env.sh &amp;&amp; go run .</code></pre>
 </section>
 

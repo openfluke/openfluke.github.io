@@ -386,7 +386,13 @@ func main() {
 	fmt.Println("probe:    cd example/install/probe &amp;&amp; go run .")
 }</code></pre>
 <h3>Output</h3>
-<p class="example-meta">Run <code>python3 _gen_welvet_book.py --run</code> to capture output.</p>
+<p class="example-meta">exit 0 · last run via <code>go run .</code></p><pre class="example-output"><code>Welvet v1.8.2 · install chapter
+host linux/amd64
+module: go get github.com/openfluke/welvet@v1.8.2
+scripts: https://github.com/openfluke/example/tree/main/install
+activate: source example/install/scripts/activate.sh list
+windows:  . .\example\install\scripts\activate.ps1 list
+probe:    cd example/install/probe &amp;&amp; go run .</code></pre>
 <h3>Validate (harness)</h3><pre><code>cd welvet/examples/00-install &amp;&amp; source ../env.sh &amp;&amp; go run .</code></pre>
 </section>
 

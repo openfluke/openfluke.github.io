@@ -1,4 +1,10 @@
 {
+  "00-install": {
+    "exit_code": 0,
+    "stdout": "Welvet v1.8.2 \u00b7 install chapter\nhost linux/amd64\nmodule: go get github.com/openfluke/welvet@v1.8.2\nscripts: https://github.com/openfluke/example/tree/main/install\nactivate: source example/install/scripts/activate.sh list\nwindows:  . .\\example\\install\\scripts\\activate.ps1 list\nprobe:    cd example/install/probe && go run .\n",
+    "stderr": "",
+    "combined": "Welvet v1.8.2 \u00b7 install chapter\nhost linux/amd64\nmodule: go get github.com/openfluke/welvet@v1.8.2\nscripts: https://github.com/openfluke/example/tree/main/install\nactivate: source example/install/scripts/activate.sh list\nwindows:  . .\\example\\install\\scripts\\activate.ps1 list\nprobe:    cd example/install/probe && go run ."
+  },
   "01-welvet": {
     "exit_code": 0,
     "stdout": "pre 4 post 4\n",
@@ -37,9 +43,9 @@
   },
   "07-webgpu": {
     "exit_code": 0,
-    "stdout": "webgpu probe goos=linux goarch=amd64 WELVET_WGPU_BACKEND=\"\"\n  adapter high-perf: name=\"NVIDIA GeForce GTX 1650 SUPER\" vendor=\"NVIDIA\" arch=\"\" driver=\"620.70.06\" backend=vulkan type=discrete-gpu | maxBuf=1099511627776 maxSSBO=2147483644 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  \u2192 selected high-perf\n  adapter low-power: name=\"Intel(R) UHD Graphics 630 (CML GT2)\" vendor=\"Intel open-source Mesa driver\" arch=\"\" driver=\"Mesa 26.2.6\" backend=vulkan type=integrated-gpu | maxBuf=2147483647 maxSSBO=2147483644 maxSSBO/stage=103 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  adapter force-fallback: name=\"llvmpipe (LLVM 22.1.8, 256 bits)\" vendor=\"llvmpipe\" arch=\"\" driver=\"Mesa 26.2.6 (LLVM 22.1.8)\" backend=vulkan type=cpu | maxBuf=2147483647 maxSSBO=134217728 maxSSBO/stage=48 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  adapter default: name=\"NVIDIA GeForce GTX 1650 SUPER\" vendor=\"NVIDIA\" arch=\"\" driver=\"620.70.06\" backend=vulkan type=discrete-gpu | maxBuf=1099511627776 maxSSBO=2147483644 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  try RequestDevice inflated: maxBuf=2147483648 maxSSBO=1073741824 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\nRESULT: OK via=inflated adapter=\"NVIDIA GeForce GTX 1650 SUPER\" backend=vulkan maxSSBO=2147483644 maxBuf=1099511627776\n[1.5 2.5] <nil> NVIDIA GeForce GTX 1650 SUPER\n",
+    "stdout": "webgpu probe goos=linux goarch=amd64 WELVET_WGPU_BACKEND=\"\"\n  adapter high-perf: name=\"NVIDIA GeForce GTX 1650 SUPER\" vendor=\"NVIDIA\" arch=\"\" driver=\"620.73.04\" backend=vulkan type=discrete-gpu | maxBuf=1099511627776 maxSSBO=2147483644 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  \u2192 selected high-perf\n  adapter low-power: name=\"Intel(R) UHD Graphics 630 (CML GT2)\" vendor=\"Intel open-source Mesa driver\" arch=\"\" driver=\"Mesa 26.2.7\" backend=vulkan type=integrated-gpu | maxBuf=2147483647 maxSSBO=2147483644 maxSSBO/stage=103 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  adapter force-fallback: name=\"llvmpipe (LLVM 22.1.8, 256 bits)\" vendor=\"llvmpipe\" arch=\"\" driver=\"Mesa 26.2.7 (LLVM 22.1.8)\" backend=vulkan type=cpu | maxBuf=2147483647 maxSSBO=134217728 maxSSBO/stage=48 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  adapter default: name=\"NVIDIA GeForce GTX 1650 SUPER\" vendor=\"NVIDIA\" arch=\"\" driver=\"620.73.04\" backend=vulkan type=discrete-gpu | maxBuf=1099511627776 maxSSBO=2147483644 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  try RequestDevice inflated: maxBuf=2147483648 maxSSBO=1073741824 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\nRESULT: OK via=inflated adapter=\"NVIDIA GeForce GTX 1650 SUPER\" backend=vulkan maxSSBO=2147483644 maxBuf=1099511627776\n[1.5 2.5] <nil> NVIDIA GeForce GTX 1650 SUPER\n",
     "stderr": "",
-    "combined": "webgpu probe goos=linux goarch=amd64 WELVET_WGPU_BACKEND=\"\"\n  adapter high-perf: name=\"NVIDIA GeForce GTX 1650 SUPER\" vendor=\"NVIDIA\" arch=\"\" driver=\"620.70.06\" backend=vulkan type=discrete-gpu | maxBuf=1099511627776 maxSSBO=2147483644 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  \u2192 selected high-perf\n  adapter low-power: name=\"Intel(R) UHD Graphics 630 (CML GT2)\" vendor=\"Intel open-source Mesa driver\" arch=\"\" driver=\"Mesa 26.2.6\" backend=vulkan type=integrated-gpu | maxBuf=2147483647 maxSSBO=2147483644 maxSSBO/stage=103 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  adapter force-fallback: name=\"llvmpipe (LLVM 22.1.8, 256 bits)\" vendor=\"llvmpipe\" arch=\"\" driver=\"Mesa 26.2.6 (LLVM 22.1.8)\" backend=vulkan type=cpu | maxBuf=2147483647 maxSSBO=134217728 maxSSBO/stage=48 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  adapter default: name=\"NVIDIA GeForce GTX 1650 SUPER\" vendor=\"NVIDIA\" arch=\"\" driver=\"620.70.06\" backend=vulkan type=discrete-gpu | maxBuf=1099511627776 maxSSBO=2147483644 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  try RequestDevice inflated: maxBuf=2147483648 maxSSBO=1073741824 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\nRESULT: OK via=inflated adapter=\"NVIDIA GeForce GTX 1650 SUPER\" backend=vulkan maxSSBO=2147483644 maxBuf=1099511627776\n[1.5 2.5] <nil> NVIDIA GeForce GTX 1650 SUPER"
+    "combined": "webgpu probe goos=linux goarch=amd64 WELVET_WGPU_BACKEND=\"\"\n  adapter high-perf: name=\"NVIDIA GeForce GTX 1650 SUPER\" vendor=\"NVIDIA\" arch=\"\" driver=\"620.73.04\" backend=vulkan type=discrete-gpu | maxBuf=1099511627776 maxSSBO=2147483644 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  \u2192 selected high-perf\n  adapter low-power: name=\"Intel(R) UHD Graphics 630 (CML GT2)\" vendor=\"Intel open-source Mesa driver\" arch=\"\" driver=\"Mesa 26.2.7\" backend=vulkan type=integrated-gpu | maxBuf=2147483647 maxSSBO=2147483644 maxSSBO/stage=103 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  adapter force-fallback: name=\"llvmpipe (LLVM 22.1.8, 256 bits)\" vendor=\"llvmpipe\" arch=\"\" driver=\"Mesa 26.2.7 (LLVM 22.1.8)\" backend=vulkan type=cpu | maxBuf=2147483647 maxSSBO=134217728 maxSSBO/stage=48 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  adapter default: name=\"NVIDIA GeForce GTX 1650 SUPER\" vendor=\"NVIDIA\" arch=\"\" driver=\"620.73.04\" backend=vulkan type=discrete-gpu | maxBuf=1099511627776 maxSSBO=2147483644 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\n  try RequestDevice inflated: maxBuf=2147483648 maxSSBO=1073741824 maxSSBO/stage=524288 maxBindGroups=8 maxComputeWG=65535 maxInvoc/WG=1024\nRESULT: OK via=inflated adapter=\"NVIDIA GeForce GTX 1650 SUPER\" backend=vulkan maxSSBO=2147483644 maxBuf=1099511627776\n[1.5 2.5] <nil> NVIDIA GeForce GTX 1650 SUPER"
   },
   "08-tiling": {
     "exit_code": 0,
@@ -415,9 +421,9 @@
   },
   "64-scorecard": {
     "exit_code": 0,
-    "stdout": "v1.7.3\nscorecard 100/100\n",
+    "stdout": "v1.8.2\nscorecard 100/100\n",
     "stderr": "",
-    "combined": "v1.7.3\nscorecard 100/100"
+    "combined": "v1.8.2\nscorecard 100/100"
   },
   "76-nativecpu": {
     "exit_code": 0,
@@ -517,9 +523,9 @@
   },
   "92-nvidia-save-weights": {
     "exit_code": 0,
-    "stdout": "Go parameters unchanged before SyncToGo\nweights returned to Go; saved=/srv/gs/openfluke.github.io/welvet/examples/.cache/tmp/welvet-cuda-entity-733642136/trained.entity; reload=exact\n",
+    "stdout": "Go parameters unchanged before SyncToGo\nweights returned to Go; saved=/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/.cache/tmp/welvet-cuda-entity-764398112/trained.entity; reload=exact\n",
     "stderr": "",
-    "combined": "Go parameters unchanged before SyncToGo\nweights returned to Go; saved=/srv/gs/openfluke.github.io/welvet/examples/.cache/tmp/welvet-cuda-entity-733642136/trained.entity; reload=exact"
+    "combined": "Go parameters unchanged before SyncToGo\nweights returned to Go; saved=/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/.cache/tmp/welvet-cuda-entity-764398112/trained.entity; reload=exact"
   },
   "93-nvidia-json-routing": {
     "exit_code": 0,
@@ -601,9 +607,9 @@
   },
   "106-vulkan-save-weights": {
     "exit_code": 0,
-    "stdout": "Go parameters unchanged before SyncToGo\nweights returned to Go; saved=/srv/gs/openfluke.github.io/welvet/examples/.cache/tmp/welvet-vulkan-entity-3772482362/trained.entity; reload=exact\n",
+    "stdout": "Go parameters unchanged before SyncToGo\nweights returned to Go; saved=/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/.cache/tmp/welvet-vulkan-entity-1345800192/trained.entity; reload=exact\n",
     "stderr": "",
-    "combined": "Go parameters unchanged before SyncToGo\nweights returned to Go; saved=/srv/gs/openfluke.github.io/welvet/examples/.cache/tmp/welvet-vulkan-entity-3772482362/trained.entity; reload=exact"
+    "combined": "Go parameters unchanged before SyncToGo\nweights returned to Go; saved=/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/.cache/tmp/welvet-vulkan-entity-1345800192/trained.entity; reload=exact"
   },
   "107-vulkan-json-routing": {
     "exit_code": 0,
@@ -648,27 +654,57 @@
     "combined": "Apple MLX results pointers (not a live benchmark)\n\nEngine pin: welvet.mlx 1.0.0 \u00b7 Go binding: nativemlx (Welvet v1.7.0)\nUsage tour: 110 SyncToMLX \u00b7 111 caps \u00b7 112 Dense/Sequential \u00b7 113 pointers\n\nLive matrices (sibling checkouts):\n  cd ../../w2a && go test ./tests/go_v_mlx -count=1 -timeout 60m\n  cd ../../welvet.mlx && ./scripts/macos_build_w2a.sh\n\nInstall shared library into Go:\n  cd ../../welvet.mlx && ./scripts/macos_install_go.sh\n\nSmall usage tour without the large matrix:\n  ../run_mlx.sh"
   },
   "114-python-install": {
-    "exit_code": 0,
-    "stdout": "python_package 1.1.2\ncabi_contract 1.1.2\ngo_engine v1.7.3\ninput [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4]\noutput [0.0, 0.0, 0.0, 0.0]\n",
-    "stderr": "",
-    "combined": "python_package 1.1.2\ncabi_contract 1.1.2\ngo_engine v1.7.3\ninput [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4]\noutput [0.0, 0.0, 0.0, 0.0]"
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/114-python-install/main.py\", line 28, in <module>\n    main()\n    ~~~~^^\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/114-python-install/main.py\", line 8, in main\n    w.assert_engine_version()\n    ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 27, in assert_engine_version\n    v = engine_version()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 23, in engine_version\n    return c_str(get_lib().WelvetEngineVersion())\n                 ~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 98, in get_lib\n    path = lib_path()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 48, in lib_path\n    raise FileNotFoundError(\n    ...<3 lines>...\n    )\nFileNotFoundError: Welvet C-ABI not found at /srv/gs/experiments/welvets/w2a/python/src/welvet/linux_amd64/welvet.so. Fetch: python -m welvet.fetch_cabi   # or: w2a/scripts/fetch_cabi.sh\nBuild: cd w2a && ./scripts/pack_cabi_linux.sh --build\n",
+    "combined": "Traceback (most recent call last):\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/114-python-install/main.py\", line 28, in <module>\n    main()\n    ~~~~^^\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/114-python-install/main.py\", line 8, in main\n    w.assert_engine_version()\n    ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 27, in assert_engine_version\n    v = engine_version()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 23, in engine_version\n    return c_str(get_lib().WelvetEngineVersion())\n                 ~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 98, in get_lib\n    path = lib_path()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 48, in lib_path\n    raise FileNotFoundError(\n    ...<3 lines>...\n    )\nFileNotFoundError: Welvet C-ABI not found at /srv/gs/experiments/welvets/w2a/python/src/welvet/linux_amd64/welvet.so. Fetch: python -m welvet.fetch_cabi   # or: w2a/scripts/fetch_cabi.sh\nBuild: cd w2a && ./scripts/pack_cabi_linux.sh --build"
   },
   "115-python-backends": {
-    "exit_code": 0,
-    "stdout": "backends\n  ok cpu_tiled\n  ok simd\n  ok webgpu\n  ok native_cpu\n  ok cuda\n  -- metal\n  ok rocm\n  ok vulkan\n  -- qnn\n  -- mlx\nchosen cuda\nforward_len 16 head [0.0, 0.0, 0.0, 0.0]\n",
-    "stderr": "",
-    "combined": "backends\n  ok cpu_tiled\n  ok simd\n  ok webgpu\n  ok native_cpu\n  ok cuda\n  -- metal\n  ok rocm\n  ok vulkan\n  -- qnn\n  -- mlx\nchosen cuda\nforward_len 16 head [0.0, 0.0, 0.0, 0.0]"
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/115-python-backends/main.py\", line 48, in <module>\n    main()\n    ~~~~^^\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/115-python-backends/main.py\", line 29, in main\n    w.assert_engine_version()\n    ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 27, in assert_engine_version\n    v = engine_version()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 23, in engine_version\n    return c_str(get_lib().WelvetEngineVersion())\n                 ~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 98, in get_lib\n    path = lib_path()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 48, in lib_path\n    raise FileNotFoundError(\n    ...<3 lines>...\n    )\nFileNotFoundError: Welvet C-ABI not found at /srv/gs/experiments/welvets/w2a/python/src/welvet/linux_amd64/welvet.so. Fetch: python -m welvet.fetch_cabi   # or: w2a/scripts/fetch_cabi.sh\nBuild: cd w2a && ./scripts/pack_cabi_linux.sh --build\n",
+    "combined": "Traceback (most recent call last):\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/115-python-backends/main.py\", line 48, in <module>\n    main()\n    ~~~~^^\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/115-python-backends/main.py\", line 29, in main\n    w.assert_engine_version()\n    ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 27, in assert_engine_version\n    v = engine_version()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 23, in engine_version\n    return c_str(get_lib().WelvetEngineVersion())\n                 ~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 98, in get_lib\n    path = lib_path()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 48, in lib_path\n    raise FileNotFoundError(\n    ...<3 lines>...\n    )\nFileNotFoundError: Welvet C-ABI not found at /srv/gs/experiments/welvets/w2a/python/src/welvet/linux_amd64/welvet.so. Fetch: python -m welvet.fetch_cabi   # or: w2a/scripts/fetch_cabi.sh\nBuild: cd w2a && ./scripts/pack_cabi_linux.sh --build"
   },
   "116-python-train-entity": {
-    "exit_code": 0,
-    "stdout": "train {'loss': 0.25, 'status': 'ok'}\nentity_bytes 550\nreloaded_out [0.0, 0.0, 0.0, 0.0127]\n",
-    "stderr": "",
-    "combined": "train {'loss': 0.25, 'status': 'ok'}\nentity_bytes 550\nreloaded_out [0.0, 0.0, 0.0, 0.0127]"
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/116-python-train-entity/main.py\", line 34, in <module>\n    main()\n    ~~~~^^\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/116-python-train-entity/main.py\", line 8, in main\n    w.assert_engine_version()\n    ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 27, in assert_engine_version\n    v = engine_version()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 23, in engine_version\n    return c_str(get_lib().WelvetEngineVersion())\n                 ~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 98, in get_lib\n    path = lib_path()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 48, in lib_path\n    raise FileNotFoundError(\n    ...<3 lines>...\n    )\nFileNotFoundError: Welvet C-ABI not found at /srv/gs/experiments/welvets/w2a/python/src/welvet/linux_amd64/welvet.so. Fetch: python -m welvet.fetch_cabi   # or: w2a/scripts/fetch_cabi.sh\nBuild: cd w2a && ./scripts/pack_cabi_linux.sh --build\n",
+    "combined": "Traceback (most recent call last):\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/116-python-train-entity/main.py\", line 34, in <module>\n    main()\n    ~~~~^^\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/116-python-train-entity/main.py\", line 8, in main\n    w.assert_engine_version()\n    ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 27, in assert_engine_version\n    v = engine_version()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 23, in engine_version\n    return c_str(get_lib().WelvetEngineVersion())\n                 ~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 98, in get_lib\n    path = lib_path()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 48, in lib_path\n    raise FileNotFoundError(\n    ...<3 lines>...\n    )\nFileNotFoundError: Welvet C-ABI not found at /srv/gs/experiments/welvets/w2a/python/src/welvet/linux_amd64/welvet.so. Fetch: python -m welvet.fetch_cabi   # or: w2a/scripts/fetch_cabi.sh\nBuild: cd w2a && ./scripts/pack_cabi_linux.sh --build"
   },
   "117-python-layers": {
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/117-python-layers/main.py\", line 38, in <module>\n    main()\n    ~~~~^^\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/117-python-layers/main.py\", line 8, in main\n    w.assert_engine_version()\n    ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 27, in assert_engine_version\n    v = engine_version()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 23, in engine_version\n    return c_str(get_lib().WelvetEngineVersion())\n                 ~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 98, in get_lib\n    path = lib_path()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 48, in lib_path\n    raise FileNotFoundError(\n    ...<3 lines>...\n    )\nFileNotFoundError: Welvet C-ABI not found at /srv/gs/experiments/welvets/w2a/python/src/welvet/linux_amd64/welvet.so. Fetch: python -m welvet.fetch_cabi   # or: w2a/scripts/fetch_cabi.sh\nBuild: cd w2a && ./scripts/pack_cabi_linux.sh --build\n",
+    "combined": "Traceback (most recent call last):\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/117-python-layers/main.py\", line 38, in <module>\n    main()\n    ~~~~^^\n  File \"/srv/gs/experiments/welvets/openfluke.github.io/welvet/examples/117-python-layers/main.py\", line 8, in main\n    w.assert_engine_version()\n    ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 27, in assert_engine_version\n    v = engine_version()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/__init__.py\", line 23, in engine_version\n    return c_str(get_lib().WelvetEngineVersion())\n                 ~~~~~~~^^\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 98, in get_lib\n    path = lib_path()\n  File \"/srv/gs/experiments/welvets/w2a/python/src/welvet/_lib.py\", line 48, in lib_path\n    raise FileNotFoundError(\n    ...<3 lines>...\n    )\nFileNotFoundError: Welvet C-ABI not found at /srv/gs/experiments/welvets/w2a/python/src/welvet/linux_amd64/welvet.so. Fetch: python -m welvet.fetch_cabi   # or: w2a/scripts/fetch_cabi.sh\nBuild: cd w2a && ./scripts/pack_cabi_linux.sh --build"
+  },
+  "118-opencl-mount": {
     "exit_code": 0,
-    "stdout": "layer_types 23 sample ['Dense', 'MultiHeadAttention', 'SwiGLU', 'RMSNorm', 'LayerNorm', 'Embedding', 'Softmax', 'Sequential']\nmha_out_len 32\nprepare_grid call after place_* when backend is qnn or mlx\n",
+    "stdout": "library /srv/gs/experiments/welvets/welvet/native/opencl/linux_x86_64/libwelvet_opencl.so\npresent true\nversion 0.79\nidentity opencl:NVIDIA Corporation:NVIDIA GeForce GTX 1650 SUPER:gpu=0:driver=620.73.04:precision=f64\ninput=[0.5 -0.25] output=[0.5 -0.25]\n",
     "stderr": "",
-    "combined": "layer_types 23 sample ['Dense', 'MultiHeadAttention', 'SwiGLU', 'RMSNorm', 'LayerNorm', 'Embedding', 'Softmax', 'Sequential']\nmha_out_len 32\nprepare_grid call after place_* when backend is qnn or mlx"
+    "combined": "library /srv/gs/experiments/welvets/welvet/native/opencl/linux_x86_64/libwelvet_opencl.so\npresent true\nversion 0.79\nidentity opencl:NVIDIA Corporation:NVIDIA GeForce GTX 1650 SUPER:gpu=0:driver=620.73.04:precision=f64\ninput=[0.5 -0.25] output=[0.5 -0.25]"
+  },
+  "119-opencl-routing": {
+    "exit_code": 0,
+    "stdout": "probe opencl available=true note=linux amd64, windows amd64/arm64, or android 386/amd64/arm64; GPU checked on first mount\nrouted NormalBP loss=0.01103678912222919 opencl_routing=true\n",
+    "stderr": "",
+    "combined": "probe opencl available=true note=linux amd64, windows amd64/arm64, or android 386/amd64/arm64; GPU checked on first mount\nrouted NormalBP loss=0.01103678912222919 opencl_routing=true"
+  },
+  "120-typescript-install": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n",
+    "combined": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options."
+  },
+  "121-typescript-train-entity": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n",
+    "combined": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options."
+  },
+  "122-typescript-browser": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n",
+    "combined": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options."
   }
 }
